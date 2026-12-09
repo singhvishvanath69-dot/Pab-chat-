@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PSB Chat</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1769d1">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#e8f0fb;--panel:#fff;--ink:#16202f;--mute:#6a7a90;--line:#e3e9f2;--acc:#1769d1;--acc2:#2f8cff;--in:#fff;--wall:#eaf1fa;--err:#c0392b;--sh:0 1px 2px rgba(20,50,100,.14);--grad:linear-gradient(135deg,#1558b8,#2f8cff);--dot:rgba(23,105,209,.09)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070c16;--panel:#101828;--ink:#e6edf7;--mute:#8393ab;--line:#1c2840;--acc:#5aa9ff;--acc2:#2f7fe0;--in:#1b2740;--wall:#0b1322;--err:#ff7b6b;--sh:0 1px 2px rgba(0,0,0,.5);--grad:linear-gradient(135deg,#143a75,#1f62c4);--dot:rgba(90,169,255,.07)}}
+:root[data-theme="dark"]{--bg:#070c16;--panel:#101828;--ink:#e6edf7;--mute:#8393ab;--line:#1c2840;--acc:#5aa9ff;--acc2:#2f7fe0;--in:#1b2740;--wall:#0b1322;--err:#ff7b6b;--sh:0 1px 2px rgba(0,0,0,.5);--grad:linear-gradient(135deg,#143a75,#1f62c4);--dot:rgba(90,169,255,.07)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:radial-gradient(1100px 600px at 8% -10%,rgba(47,140,255,.28),transparent),radial-gradient(900px 500px at 100% 110%,rgba(21,88,184,.22),transparent),var(--bg);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+.hide{display:none!important}
+.center{min-height:100%;display:grid;place-items:center;padding:20px}
+.card{background:color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:26px;padding:32px 28px;width:100%;max-width:390px;box-shadow:0 24px 64px rgba(21,88,184,.2)}
+#login .card{text-align:center}
+.logo{width:104px;height:104px;border-radius:26px;display:block;margin:0 auto 14px;box-shadow:0 10px 28px rgba(21,88,184,.35)}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.4px}
+p.sub{color:var(--mute);margin:0 0 20px;font-size:14px;line-height:1.5}
+.btn{background:var(--grad);color:#fff;border:0;border-radius:14px;padding:13px 16px;font-weight:700;cursor:pointer;width:100%;box-shadow:0 6px 16px rgba(23,105,209,.3);transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.sm{width:auto;padding:10px 16px}
+input.f{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);margin-bottom:12px;outline:none;transition:border .15s,box-shadow .15s}
+input.f:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(47,140,255,.2)}
+button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.err{color:var(--err);font-size:13px;min-height:18px;margin:0 0 8px}
+.app{height:100%;display:grid;grid-template-columns:350px minmax(0,1fr);max-width:1180px;margin:0 auto;background:var(--panel);overflow:hidden}
+@media (min-width:761px){.app{height:calc(100% - 32px);margin:16px auto;border-radius:24px;box-shadow:0 30px 80px rgba(10,40,100,.28);border:1px solid var(--line)}}
+.side{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:var(--grad);color:#fff}
+.top .who{flex:1;min-width:0}
+.top .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .who small{color:rgba(255,255,255,.82)}
+.top .ib{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;padding:7px 11px;cursor:pointer;font-size:13px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+.av img{width:100%;height:100%;object-fit:cover}
+.search{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.search input{margin:0;flex:1;border-radius:22px}
+.list{overflow:auto;flex:1}
+.row{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;border:0;background:none;width:100%;text-align:left;transition:background .15s}
+.row .av{box-shadow:0 0 0 2px var(--acc2)}
+.row:hover{background:var(--bg)}
+.row.on{background:color-mix(in srgb,var(--acc2) 14%,transparent)}
+.row .t{flex:1;min-width:0}
+.row .t b,.row .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{color:var(--mute);font-size:13px;margin-top:2px}
+.row time{color:var(--mute);font-size:11px;align-self:flex-start}
+.h{padding:12px 14px 4px;color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.3px}
+.empty{color:var(--mute);padding:24px 16px;font-size:14px;text-align:center}
+.badge{background:var(--grad);color:#fff;border-radius:11px;font-size:11px;font-style:normal;padding:3px 8px;font-weight:700;align-self:center}
+.main{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%}
+.msgs{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:6px;background-color:var(--wall);background-image:radial-gradient(var(--dot) 1.3px,transparent 1.3px);background-size:22px 22px}
+.m{max-width:78%;padding:9px 13px;border-radius:18px 18px 18px 5px;background:var(--in);box-shadow:var(--sh);word-wrap:break-word;white-space:pre-wrap;line-height:1.4}
+.m.me{align-self:flex-end;background:var(--grad);color:#fff;border-radius:18px 18px 5px 18px}
+.m i{display:block;font-size:10px;opacity:.7;font-style:normal;margin-top:3px;text-align:right}
+.m img{display:block;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:4px;cursor:zoom-in}
+.m audio{display:block;width:220px;max-width:100%;height:38px;margin-bottom:2px}
+.m i button{background:none;border:0;cursor:pointer;font-size:11px;padding:0 0 0 6px;opacity:.75}
+.send{display:flex;align-items:center;gap:7px;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+.send input{margin:0;flex:1;min-width:0;border-radius:22px}
+.send .ib{width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center;border:0;background:var(--bg);cursor:pointer;font-size:18px;flex:none}
+.send .ib.live{background:#e53935;color:#fff;animation:pulse 1.2s infinite}
+.send #rBtn.live{width:auto;padding:0 12px;font-size:13px;font-weight:700}
+.send .btn{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.send .btn svg{width:20px;height:20px;fill:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(229,57,53,.22)}}
+@media (prefers-reduced-motion:reduce){.send .ib.live{animation:none}}
+.emo{display:flex;flex-wrap:wrap;gap:2px;padding:6px 10px;border-top:1px solid var(--line);background:var(--panel)}
+.emo button{background:none;border:0;font-size:22px;cursor:pointer;padding:4px}
+.ph{margin:auto;color:var(--mute);text-align:center;padding:20px}
+.back{display:none}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:grid;place-items:center;z-index:9}
+.lb img{max-width:94%;max-height:94%;border-radius:8px}
+@media (max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .main{display:none}
+ .app.open .side{display:none}
+ .app.open .main{display:flex}
+ .back{display:inline-block}
+ .m{max-width:86%}
+}
+.menu{position:absolute;right:10px;top:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:5;padding:6px;display:flex;flex-direction:column;min-width:200px}
+.menu button{background:none;border:0;text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer;color:var(--ink)}
+.menu button:hover{background:var(--bg)}
+.top{position:relative}
+.sn{display:block;font-size:12px;color:var(--acc);margin-bottom:2px}
+.chip{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:5px 10px;margin:0 6px 6px 0;font-size:13px;cursor:pointer}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.call{position:fixed;inset:0;background:#05080f;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.call #rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.call.audio{background:var(--grad)}
+.call.audio #rv{opacity:0}
+.cinfo{position:absolute;top:calc(40px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.cinfo b{display:block;font-size:24px}
+#lv{position:absolute;right:14px;bottom:130px;width:110px;border-radius:14px;border:2px solid #fff;background:#000;transform:scaleX(-1)}
+.cbar{position:relative;display:flex;gap:18px;padding:26px 0 calc(34px + env(safe-area-inset-bottom,0px))}
+.cbar button{width:60px;height:60px;border-radius:50%;border:0;font-size:24px;cursor:pointer;background:rgba(255,255,255,.2);color:#fff}
+.cbar button.red,.inc .red{background:#e53935;color:#fff}
+.inc{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(92%,380px);background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.35);padding:14px;z-index:21;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.inc button{border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;color:#fff}
+.inc .grn{background:#1e9e55}
+.lock{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#0f3a80,#1f6fe0);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
+.lock .logo{width:84px;height:84px}
+.lock b{font-size:20px}
+#lkDots{display:flex;gap:14px;margin:10px 0 2px}
+#lkDots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;display:block}
+#lkDots i.on{background:#fff}
+.lock .err{color:#ffd0cb;min-height:20px;margin:0}
+#lkPad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+#lkPad button{width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;cursor:pointer}
+#lkPad button:active{background:rgba(255,255,255,.35)}
+.lkf{background:none;border:0;color:#d6e6ff;text-decoration:underline;cursor:pointer;margin-top:10px}
+body.cover #app{filter:blur(18px)}
+.strow{display:flex;gap:6px;padding:8px 12px;overflow:auto;border-bottom:1px solid var(--line)}
+.strow .chip{white-space:nowrap;margin:0}
+.m .qt{border-left:3px solid var(--acc2);background:rgba(0,0,0,.1);border-radius:8px;padding:4px 8px;margin-bottom:5px;font-size:12px}
+.m .qt b{display:block}
+.m .rx{margin-top:4px;font-size:13px}
+.m .fw{font-size:11px;opacity:.7;display:block}
+.m a.doc{display:block;color:inherit;text-decoration:underline;margin-bottom:4px}
+.rbar{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:13px;color:var(--mute)}
+.rbar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scard{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.scard img{max-width:100%;border-radius:10px;display:block;margin-top:6px}
+.lbb{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;gap:10px;justify-content:center}
+.poll{min-width:210px}
+.poll b{display:block;margin-bottom:6px}
+.poll .pop{display:block;width:100%;text-align:left;border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:8px 10px;margin:4px 0;cursor:pointer;color:inherit;background:linear-gradient(90deg,rgba(47,140,255,.4) var(--p),transparent var(--p))}
+.poll .pop.on{border-color:currentColor;font-weight:700}
+.poll small{opacity:.7}
+.side,.main{min-width:0}
+.strow{min-width:0;max-width:100%}
+.top .ib{flex:none}
+.top .who{min-width:0}
+@media (max-width:760px){
+ .top{gap:6px;padding-left:10px;padding-right:10px}
+ .top .ib{padding:7px 9px}
+ .top .av{width:38px;height:38px}
+}
+.nav{display:flex;border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{flex:1;background:none;border:0;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;font-size:20px;cursor:pointer;color:var(--mute)}
+.nav button span{font-size:11px;margin-top:2px}
+.nav button.on{color:var(--acc);font-weight:700}
+.row.on,.row:active{background:color-mix(in srgb,var(--acc2) 12%,transparent)}
+.av.stav{box-shadow:0 0 0 3px var(--line)}
+.av.stav.new{box-shadow:0 0 0 3px var(--acc2)}
+.story{position:fixed;inset:0;background:#000;z-index:25;display:flex;flex-direction:column;color:#fff}
+.sbars{display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 6px;position:relative;z-index:3}
+.sbars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);display:block}
+.sbars i.d{background:#fff}
+.sbars i.c{background:linear-gradient(90deg,#fff 100%,transparent 0);animation:sbar 5s linear}
+@keyframes sbar{from{background-size:0 100%;background-repeat:no-repeat}to{background-size:100% 100%;background-repeat:no-repeat}}
+.shead{display:flex;align-items:center;gap:10px;padding:4px 12px;position:relative;z-index:3}
+.shead .ib{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:7px 11px;cursor:pointer}
+.sbody{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px 30px;text-align:center}
+.sbody img{max-width:100%;max-height:78%;border-radius:8px}
+.sbody .stxt{font-size:26px;font-weight:700;line-height:1.35;word-break:break-word}
+.sbody .cap{margin-top:12px;font-size:16px}
+.sprev,.snext{position:absolute;top:90px;bottom:0;width:40%;z-index:2}
+.sprev{left:0}.snext{right:0;width:60%}
+.upb{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(94%,420px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:12px;z-index:22;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+
+<div id="loading" class="center"><p class="sub" id="loadMsg">Loading…</p></div>
+<script>
+(function(){
+  function fail(t){var l=document.getElementById("loading"),m=document.getElementById("loadMsg");if(l&&!l.classList.contains("hide")&&m){m.style.color="#c0392b";m.textContent=t;}}
+  window.addEventListener("error",function(e){fail("Error: "+(e.message||"script load nahi hui")+" — internet check karo aur app ko http/https link se kholo (file se nahi).");});
+  setTimeout(function(){fail("Firebase connect nahi ho paya. Check karo: 1) app Firebase Hosting ya localhost se khuli hai, 2) internet chal raha hai, 3) Firebase me Authentication aur Firestore enable hain.");},8000);
+})();
+</script>
+
+<div id="login" class="center hide">
+ <div class="card">
+  <img class="logo" src="icon-192.png" alt="PSB Chat">
+  <h1>PSB Chat</h1>
+  <p class="sub">Google se login karo aur mobile number se chat shuru karo.</p>
+  <p id="loginErr" class="err"></p>
+  <button id="gBtn" class="btn">Google se login karo</button>
+  <button class="btn ghost inst hide" style="margin-top:8px">App install karo</button>
+ </div>
+</div>
+
+<div id="profile" class="center hide">
+ <div class="card">
+  <h1>Apni profile set karo</h1>
+  <p class="sub">Doosre log aapko isi number se dhundhenge. Aapki DP sirf wahi dekh paayenge jinse aap chat karte ho.</p>
+  <div class="av" id="pAv" style="width:88px;height:88px;margin:0 auto 10px;font-size:32px"></div>
+  <label class="btn ghost" style="display:block;margin-bottom:14px;cursor:pointer;text-align:center">DP lagao / badlo<input id="dpIn" type="file" accept="image/*" hidden></label>
+  <button id="pinSet" class="btn ghost" style="margin-bottom:14px">🔒 ऐप लॉक (पासवर्ड)</button>
+  <input id="pName" class="f" placeholder="Aapka naam" maxlength="40" autocomplete="name">
+  <input id="pPhone" class="f" placeholder="Mobile number (10 digit)" inputmode="numeric" maxlength="15" autocomplete="tel">
+  <p id="pErr" class="err"></p>
+  <button id="pSave" class="btn">Profile save karo</button>
+  <button id="pCancel" class="btn ghost" style="margin-top:8px">Wapas jao</button>
+ </div>
+</div>
+
+<div id="app" class="app hide">
+ <section class="side">
+  <div class="top">
+   <div class="av" id="meAv"></div>
+   <div class="who"><b id="meName"></b><small id="mePhone"></small></div>
+   <button class="ib inst hide">Install</button>
+   <button class="ib" id="gNew" title="नया">＋</button>
+   <button class="ib hide" id="lockBtn" title="ऐप लॉक">🔒</button>
+   <button class="ib hide" id="editBtn" title="प्रोफ़ाइल">✏️</button>
+   <button class="ib hide" id="setBtn" title="सेटिंग">⚙️</button>
+  </div>
+  <div class="search">
+   <input id="sInput" class="f" placeholder="Mobile number search karo" inputmode="numeric">
+   <button id="sBtn" class="btn sm">Search</button>
+  </div>
+  <div class="strow hide"><button id="stMine" class="chip">📸 मेरा स्टेटस</button><button id="stView" class="chip">👁 स्टेटस देखो</button><button id="ctBtn" class="chip">📇 कॉन्टैक्ट्स</button><button id="chBtn" class="chip">📢 चैनल</button></div>
+  <div class="list" id="list"></div>
+  <nav class="nav" id="nav"><button data-n="chats" class="on">💬<span>चैट</span></button><button data-n="status">◉<span>स्टेटस</span></button><button data-n="chan">📢<span>चैनल</span></button><button data-n="set">⚙️<span>सेटिंग</span></button></nav>
+ </section>
+ <section class="main">
+  <div id="noChat" class="ph">Number search karke ya recent chat khol ke baat shuru karo.</div>
+  <div id="chat" class="main hide">
+   <div class="top">
+    <button class="ib back" id="backBtn">←</button>
+    <div class="av" id="peerAv"></div>
+    <div class="who"><b id="peerName"></b><small id="peerPhone"></small></div>
+    <button class="ib" id="aBtn" title="Audio call">📞</button>
+    <button class="ib" id="vBtn" title="Video call">🎥</button>
+    <button class="ib" id="mnu" title="Menu">⋮</button>
+    <div class="menu hide" id="mnuBox">
+     <button id="lBtn">भाषा: हि</button>
+     <button id="blkBtn">🚫 ब्लॉक</button>
+     <button id="repBtn">⚑ रिपोर्ट</button>
+     <button id="gInfo" class="hide">ℹ ग्रुप जानकारी</button>
+     <button id="srBtn">🔍 चैट में खोजो</button>
+     <button id="docBtn">📄 डॉक्यूमेंट भेजो</button>
+     <button id="pollBtn">📊 पोल बनाओ</button>
+     <button id="starBtn">⭐ स्टार किए संदेश</button>
+     <button id="locBtn">📍 लोकेशन भेजो</button>
+     <button id="galBtn">🖼 चैट की फोटो</button>
+     <button id="dmBtn">⏳ गायब होने वाले मैसेज</button>
+    </div>
+   </div>
+   <div id="pinbar" class="rbar hide" style="border-top:0;border-bottom:1px solid var(--line);cursor:pointer"><span id="pintxt"></span><button id="pinx" class="ib">✕</button></div>
+   <input id="sbar" class="f hide" placeholder="चैट में खोजो…" style="margin:0;border-radius:0">
+   <div class="msgs" id="msgs"></div>
+   <div id="rbar" class="rbar hide"><span id="rtxt"></span><button id="rx" class="ib">✕</button></div>
+   <div id="emo" class="emo hide"></div>
+   <div class="send">
+    <label class="ib att">📷<input id="fIn" type="file" accept="image/*" hidden></label>
+    <button class="ib" id="eBtn" type="button">😊</button>
+    <input id="mInput" class="f" placeholder="Message likho" autocomplete="off">
+    <button class="ib" id="dBtn" type="button" title="Bolkar likho">🗣</button>
+    <button class="ib" id="rBtn" type="button" title="Voice message">🎙</button>
+    <button class="ib hide" id="rCancel" type="button" title="Cancel">✕</button>
+    <button id="mBtn" class="btn" aria-label="Bhejo"><svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg></button>
+   </div>
+  </div>
+ </section>
+</div>
+
+<div id="lock" class="lock hide"><img class="logo" src="icon-192.png" alt=""><b>PSB Chat लॉक है</b><div id="lkDots"><i></i><i></i><i></i><i></i></div><p id="lkErr" class="err"></p><div id="lkPad"></div><button id="lkBio" class="lkf hide" style="font-size:16px;text-decoration:none;background:rgba(255,255,255,.18);padding:12px 18px;border-radius:14px;color:#fff;margin:0 0 6px">👆 फिंगरप्रिंट / फेस से खोलो</button>
+<button id="lkChange" class="lkf">पासवर्ड बदलो</button>
+<button id="lkForgot" class="lkf" style="margin-top:0">पासवर्ड भूल गए? रीसेट करें</button></div>
+<div id="gm" class="lb hide" style="z-index:40;padding:16px"><div class="card" id="gmCard" style="text-align:left;max-height:92%;overflow:auto"></div></div>
+<div id="call" class="call hide"><video id="rv" autoplay playsinline></video><div class="cinfo"><b id="cname"></b><span id="cst"></span></div><video id="lv" autoplay playsinline muted></video><div class="cbar"><button id="cMute" title="Mic">🎤</button><button id="cCam" title="Camera">📷</button><button id="cEnd" class="red" title="Cut">📵</button></div></div>
+<div id="inc" class="inc hide"><b id="incName"></b><div style="display:flex;gap:8px"><button id="incNo" class="red">✕</button><button id="incYes" class="grn">✓</button></div></div>
+<input id="docIn" type="file" hidden>
+<div id="story" class="story hide"><div class="sbars" id="sbars"></div><div class="shead"><div class="av" id="sAv"></div><div style="flex:1;min-width:0"><b id="sName"></b><br><small id="sTime"></small></div><button id="sDel" class="ib hide">🗑</button><button id="sX" class="ib">✕</button></div><div class="sbody" id="sBody"></div><div class="sprev" id="sPrev"></div><div class="snext" id="sNext"></div></div>
+<div id="lb" class="lb hide"><img id="lbImg" alt=""><div class="lbb"><button id="lbSave" class="btn sm">⬇ फोन गैलरी में सेव</button><button id="lbShare" class="btn sm" style="background:rgba(255,255,255,.25);box-shadow:none">↗ शेयर</button></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, getDocFromCache, writeBatch, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, addDoc, collection, query, where, orderBy, limit, onSnapshot, getDocs, serverTimestamp, updateDoc, deleteDoc, increment, arrayUnion, arrayRemove, deleteField, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCkblGm-Esda5VbOZYkpQpHsBePhxen8hk",
+  authDomain: "psb-chtting.firebaseapp.com",
+  projectId: "psb-chtting",
+  storageBucket: "psb-chtting.firebasestorage.app",
+  messagingSenderId: "689058791105",
+  appId: "1:689058791105:web:e8a528524c004546415e40",
+  measurementId: "G-F6VW5EGSHL"
+});
+const auth = getAuth(app);
+let db;
+try { db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch (e) { db = getFirestore(app); }
+const $ = id => document.getElementById(id);
+const show = id => ["loading","login","profile","app"].forEach(k => $(k).classList.toggle("hide", k !== id));
+const shrink = (file, max, q) => createImageBitmap(file).then(b => { const k = Math.min(1, max / Math.max(b.width, b.height)), cv = document.createElement("canvas"); cv.width = b.width * k; cv.height = b.height * k; cv.getContext("2d").drawImage(b, 0, 0, cv.width, cv.height); return new Promise(r => cv.toBlob(r, "image/jpeg", q)); });
+const toData = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
+const hostImg = blob => toData(blob);
+const dpCache = {}, dpMiss = {};
+async function loadDp(uid) {
+  if (dpCache[uid]) return dpCache[uid];
+  if (dpMiss[uid] && Date.now() - dpMiss[uid] < 30000) return "";
+  try { const x = await getDoc(doc(db, "dps", uid)); if (x.exists()) return dpCache[uid] = x.data().url; } catch (e) {}
+  dpMiss[uid] = Date.now(); return "";
+}
+const norm = s => (s || "").replace(/\D/g, "").slice(-10);
+const hasProfile = u => u && u.name && u.phone;
+
+let me = null, meDoc = null, peer = null, unsubChats = null, unsubMsgs = null, chats = [], openId = null;
+
+let unsubPeer = null, peerDoc = {}, msgDocs = [], seen = {}, lastTyping = 0, lastSig = "", sr = null;
+function setAv(el, name, photo) {
+  el.textContent = "";
+  if (photo) { const i = document.createElement("img"); i.src = photo; i.alt = ""; i.referrerPolicy = "no-referrer"; el.appendChild(i); }
+  else el.textContent = (name || "?").trim().charAt(0).toUpperCase();
+}
+const cid = (a, b) => [a, b].sort().join("_");
+const fmt = ts => {
+  if (!ts || !ts.toDate) return "";
+  const d = ts.toDate(), n = new Date();
+  return d.toDateString() === n.toDateString()
+    ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString([], { day: "numeric", month: "short" });
+};
+
+$("gBtn").onclick = async () => {
+  $("loginErr").textContent = "";
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $("loginErr").textContent = "Login nahi hua: " + (e.code || e.message); }
+};
+const doLogout = () => { try { localStorage.removeItem("psb_pin"); localStorage.removeItem("psb_bio"); } catch (e) {} signOut(auth); };
+
+onAuthStateChanged(auth, async user => {
+  unsubChats && unsubChats(); unsubMsgs && unsubMsgs(); liveChats.forEach(e => e.unsub()); liveChats.clear();
+  if (!user) { me = null; show("login"); return; }
+  me = user;
+  try {
+    const uref = doc(db, "users", user.uid); let s; try { s = await getDocFromCache(uref); } catch (e) { s = await getDoc(uref); }
+    getDoc(uref).then(x => { if (x.exists() && meDoc) { meDoc = { ...meDoc, ...x.data() }; try { refreshMe(); } catch (e) {} } }).catch(() => {});
+    meDoc = s.exists() ? s.data() : null;
+  } catch (e) { $("loginErr").textContent = "Database error: " + e.code; show("login"); return; }
+  if (!hasProfile(meDoc)) openProfile(false); else startApp();
+});
+
+function openProfile(canCancel) {
+  $("pName").value = (meDoc && meDoc.name) || me.displayName || "";
+  $("pPhone").value = (meDoc && meDoc.phone) || "";
+  $("pErr").textContent = "";
+  $("pCancel").classList.toggle("hide", !canCancel);
+  setAv($("pAv"), $("pName").value || "?", dpCache[me.uid]); loadDp(me.uid).then(x => x && setAv($("pAv"), $("pName").value || "?", x));
+  show("profile");
+}
+$("pCancel").onclick = () => show("app");
+$("editBtn").onclick = () => openProfile(true);
+
+$("pSave").onclick = async () => {
+  const name = $("pName").value.trim(), phone = norm($("pPhone").value);
+  if (name.length < 2) return $("pErr").textContent = "Naam kam se kam 2 akshar ka likho.";
+  if (phone.length !== 10) return $("pErr").textContent = "10 digit ka mobile number daalo.";
+  $("pSave").disabled = true;
+  try {
+    const q = await getDocs(query(collection(db, "users"), where("phone", "==", phone)));
+    if (q.docs.some(d => d.id !== me.uid)) throw { code: "taken" };
+    meDoc = { ...meDoc, uid: me.uid, name, phone }; delete meDoc.photo;
+    await setDoc(doc(db, "users", me.uid), { ...meDoc, photo: deleteField() }, { merge: true });
+    startApp();
+  } catch (e) {
+    $("pErr").textContent = e.code === "taken" ? "Ye number pehle se kisi aur account par hai." : "Save nahi hua: " + (e.code || e.message);
+  }
+  $("pSave").disabled = false;
+};
+
+function startApp() {
+  show("app");
+  $("meName").textContent = meDoc.name;
+  $("mePhone").textContent = "+91 " + meDoc.phone;
+  setAv($("meAv"), meDoc.name, dpCache[me.uid]); loadDp(me.uid).then(x => x && setAv($("meAv"), meDoc.name, x)); try { listenCalls(); } catch (e) {} loadShare(); try { listenMoney(); } catch (e) {} try { listenExtra(); } catch (e) {} pushAuto();
+  if (!window._hb) { const beat = () => setDoc(doc(db, "presence", me.uid), { t: Date.now(), hide: !!meDoc.hideSeen }, { merge: true }).catch(() => {}); beat(); window._hb = setInterval(beat, 45000); }
+  if ("Notification" in window && Notification.permission === "default") addEventListener("click", () => Notification.requestPermission(), { once: true });
+  unsubChats && unsubChats();
+  unsubChats = onSnapshot(query(collection(db, "chats"), where("members", "array-contains", me.uid)), snap => {
+    chats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    chats.sort((a, b) => (b.lastAt?.toMillis?.() || 0) - (a.lastAt?.toMillis?.() || 0));
+    chats.forEach(c => { const t = c.lastAt?.toMillis?.() || 0; if (seen[c.id] !== undefined && t > seen[c.id] && c.lastFrom !== me.uid && (c.id !== openId || document.hidden)) notify(c); seen[c.id] = t; });
+    renderList(); if (peer) { updHeader(); renderMsgs(); }
+    chatsReady = true; if (pendingShare) shareModal(); chats.slice(0, 4).forEach(c => { if (!liveChats.has(c.id)) watchChat(c.id); });
+  }, e => { $("list").innerHTML = ""; addEmpty("Chats load nahi hui: " + e.code); });
+  renderList();
+}
+
+function addEmpty(t) { const d = document.createElement("div"); d.className = "empty"; d.textContent = t; $("list").appendChild(d); }
+function addHead(t) { const d = document.createElement("div"); d.className = "h"; d.textContent = t; $("list").appendChild(d); }
+function addRow(u, sub, time, on, click, badge, cid) {
+  const b = document.createElement("button"); b.className = "row" + (on ? " on" : "");
+  const av = document.createElement("div"); av.className = "av"; setAv(av, u.name, u.photo || dpCache[u.uid]); if (u.uid) loadDp(u.uid).then(x => x && setAv(av, u.name, x));
+  if (u.uid && u.uid !== "ai" && u.uid !== me.uid && !/^(g_|c_)/.test(String(u.uid))) av.onclick = e => { e.stopPropagation(); showDp(u); };
+  const t = document.createElement("div"); t.className = "t";
+  const n = document.createElement("b"); n.textContent = u.name;
+  const s = document.createElement("span"); s.textContent = sub;
+  t.append(n, s); b.append(av, t);
+  if (time) { const tm = document.createElement("time"); tm.textContent = time; b.appendChild(tm); }
+  if (badge) { const g = document.createElement("em"); g.className = "badge"; g.textContent = badge; b.appendChild(g); }
+  if (cid) { let tm; b.oncontextmenu = ev => { ev.preventDefault(); chatMenu(cid, u.name); }; b.ontouchstart = () => { tm = setTimeout(() => { b.dataset.lp = 1; chatMenu(cid, u.name); }, 600); }; b.ontouchend = b.ontouchmove = b.ontouchcancel = () => clearTimeout(tm); }
+  b.onclick = ev => { if (b.dataset.lp) { delete b.dataset.lp; return; } click(ev); }; $("list").appendChild(b);
+}
+
+let results = null;
+function renderListNow() {
+  $("list").innerHTML = "";
+  if (navTab === "status") return drawStatusTab();
+  if (navTab === "chan") return drawChanTab();
+  if (results !== null) {
+    addHead("Search result");
+    if (!results.length) addEmpty("Is number par koi user nahi mila.");
+    results.forEach(u => addRow(u, "+91 " + u.phone, "", false, () => { results = null; $("sInput").value = ""; openChat(u); }));
+  }
+  addRow({ name: "PSB AI 🤖", uid: "ai" }, botMsgs.length ? botMsgs[botMsgs.length - 1].text : "मुझसे कुछ भी पूछो", "", peer?.bot, openBot, 0);
+  addRow({ name: "📝 मेरे नोट्स", uid: me.uid }, "सिर्फ़ आपको दिखता है", "", peer?.notes, () => openChat({ uid: me.uid, name: "📝 मेरे नोट्स", notes: true }), 0);
+  addHead(showArch ? "आर्काइव की हुई चैट" : "चैट"); archRow();
+  if (!chats.length) addEmpty("Abhi koi chat nahi hai. Upar number search karo.");
+  chatView().forEach(c => {
+    if (c.members[0] === c.members[1]) return;
+    if (c.group) {
+      const g = { name: c.name, uid: "g_" + c.id, group: true, id: c.id };
+      addRow(g, (c.lastName ? c.lastName + ": " : "") + (c.lastMessage || ""), (prefs[c.id]?.pin ? "📌 " : "") + (prefs[c.id]?.mute ? "🔕 " : "") + fmt(c.lastAt), g.uid === peer?.uid, () => openChat(g), c.unread?.[me.uid] || 0, c.id);
+      return;
+    }
+    const pid = c.members.find(m => m !== me.uid), p = c.info?.[pid] || { name: "User" };
+    if ((meDoc.blocked || []).includes(pid)) return;
+    const prefix = c.lastFrom === me.uid ? "Aap: " : "";
+    addRow({ ...p, uid: pid }, prefix + (c.lastMessage || ""), (prefs[c.id]?.pin ? "📌 " : "") + (prefs[c.id]?.mute ? "🔕 " : "") + fmt(c.lastAt), pid === peer?.uid, () => openChat({ ...p, uid: pid }), c.unread?.[me.uid] || 0, c.id);
+  });
+}
+
+$("sBtn").onclick = doSearch;
+$("sInput").onkeydown = e => { if (e.key === "Enter") doSearch(); };
+async function doSearch() {
+  const p = norm($("sInput").value);
+  if (!p) { results = null; return renderList(); }
+  try {
+    const q = await getDocs(query(collection(db, "users"), where("phone", "==", p), limit(5)));
+    results = q.docs.map(d => d.data()).filter(u => u.uid !== me.uid);
+  } catch (e) { results = []; }
+  renderList();
+}
+
+function openChat(u) {
+  peer = u; openId = u.group ? u.id : cid(me.uid, u.uid);
+  $("noChat").classList.add("hide"); $("chat").classList.remove("hide");
+  $("app").classList.add("open");
+  $("peerName").textContent = u.name; $("peerPhone").textContent = u.phone ? "+91 " + u.phone : "";
+  setAv($("peerAv"), u.name, dpCache[u.uid]); loadDp(u.uid).then(x => x && peer?.uid === u.uid && setAv($("peerAv"), u.name, x));
+  $("msgs").innerHTML = "";
+  unsubMsgs && unsubMsgs(); unsubPeer && unsubPeer();
+  peerDoc = {};
+  unsubPeer = u.group ? null : onSnapshot(doc(db, "presence", u.uid), x => { peerDoc = { lastSeen: x.data()?.t || 0 }; updHeader(); }, () => { peerDoc = { hidden: true }; updHeader(); });
+  unsubMsgs = null; msgDocs = watchChat(openId).docs;
+  lastSig = ""; searchQ = ""; $("sbar").classList.add("hide"); setReply(null); setBlk(); markRead(); renderMsgs();
+  renderList();
+  $("mInput").focus();
+}
+$("backBtn").onclick = () => { $("app").classList.remove("open"); peer = null; renderList(); };
+
+async function sendMsg(img, ex) {
+  const text = img || ex ? "" : $("mInput").value.trim();
+  if ((!text && !img && !ex) || !peer) return;
+  if (peer.channel) return channelSend(img, ex, text);
+  if (peer.bot) return botSend(text);
+  if (peer.group) return sendGroup(img, ex, text);
+  if ((meDoc.blocked || []).includes(peer.uid)) return alert("आपने इस यूज़र को ब्लॉक किया है। पहले अनब्लॉक करें।");
+  if (sr) sr.abort();
+  if (!img && !ex) $("mInput").value = "";
+  try {
+    const had = chats.some(x => x.id === openId);
+    const w1 = setDoc(doc(db, "chats", openId), {
+      members: [me.uid, peer.uid].sort(),
+      info: {
+        [me.uid]: { name: meDoc.name, phone: meDoc.phone },
+        [peer.uid]: { name: peer.name, phone: peer.phone || "" }
+      },
+      lastMessage: ex ? (ex.audio ? "🎙 Voice message" : ex.doc ? "📄 Document" : ex.poll ? "📊 पोल" : "📍 Location") : img ? "📷 Photo" : text.slice(0, 80), lastFrom: me.uid, lastAt: serverTimestamp(),
+      ...(peer.uid === me.uid ? {} : { unread: { [peer.uid]: increment(1) } })
+    }, { merge: true });
+    if (!had) await w1;
+    const w2 = postMsg(openId, { from: me.uid, text, ...(img ? { img } : {}), ...(ex || {}), ...extra(openId), createdAt: serverTimestamp() });
+    await Promise.all([w1, w2]);
+  } catch (e) { alert("Message nahi gaya: " + (e.code || e.message)); $("mInput").value = text; }
+}
+$("mBtn").onclick = () => { sendMsg(); lsSet("psb_dr_" + openId, ""); };
+$("mInput").onkeydown = e => { if (e.key === "Enter") { sendMsg(); lsSet("psb_dr_" + openId, ""); } };
+$("mInput").addEventListener("input", () => lsSet("psb_dr_" + openId, $("mInput").value));
+$("mInput").oninput = () => {
+  if (chats.some(x => x.id === openId) && Date.now() - lastTyping > 2500) { lastTyping = Date.now(); updateDoc(doc(db, "chats", openId), { ["typing." + me.uid]: Date.now() }).catch(() => {}); }
+};
+function markRead() {
+  if (!chats.some(x => x.id === openId)) return;
+  updateDoc(doc(db, "chats", openId), { ["unread." + me.uid]: 0, ["lastRead." + me.uid]: Date.now() }).catch(() => {});
+}
+function updHeader() {
+  showPin();
+  if (!peer || peer.bot || peer.channel) return;
+  if (peer.notes) { $("peerPhone").textContent = "सिर्फ़ आपको दिखता है"; return; }
+  if (peer.group) {
+    const g = chats.find(x => x.id === openId); if (!g) return;
+    $("peerName").textContent = g.name;
+    const tp = Object.entries(g.typing || {}).find(([k, v]) => k !== me.uid && Date.now() - v < 4000);
+    $("peerPhone").textContent = tp ? (g.info?.[tp[0]]?.name || "कोई") + " लिख रहा है…" : g.members.length + " सदस्य" + (g.adminOnly ? " • सिर्फ़ एडमिन भेज सकते हैं" : "");
+    if (tp) setTimeout(updHeader, 4200);
+    const lock = g.adminOnly && !(g.admins || []).includes(me.uid);
+    $("mInput").disabled = lock; $("mInput").placeholder = lock ? "सिर्फ़ एडमिन संदेश भेज सकते हैं" : "Message likho";
+    return;
+  }
+  const c = chats.find(x => x.id === openId), tp = c?.typing?.[peer.uid] || 0, el = $("peerPhone");
+  if (Date.now() - tp < 4000) { el.textContent = "typing…"; setTimeout(updHeader, 4200); return; }
+  if (peerDoc.hidden) { el.textContent = ""; return; }
+  const ls = peerDoc.lastSeen || 0;
+  el.textContent = Date.now() - ls < 90000 ? "online" : ls ? "last seen " + fmt({ toDate: () => new Date(ls) }) : "+91 " + (peer.phone || "");
+}
+let searchQ = "", replyTo = null;
+const previewOf = m => (m.text || (m.audio ? "🎙 Voice message" : m.poll ? "📊 " + m.poll.q : m.doc ? "📄 " + m.doc.name : m.loc ? "📍 Location" : m.img ? "📷 Photo" : "")).slice(0, 80);
+function buildMsg(d, rd) {
+  const m = d.data(), mine = m.from === me.uid, el = document.createElement("div");
+  el.dataset.id = d.id;
+  el.className = "m" + (mine ? " me" : "");
+  if (peer.group && !mine && m.name) el.append(mk("b", { className: "sn", textContent: m.name }));
+  if (m.biz) el.append(mk("span", { className: "fw", textContent: "🏢 बिज़नेस मैसेज" }));
+  if (m.fwd) el.append(mk("span", { className: "fw", textContent: "↪ फॉरवर्ड किया गया" }));
+  if (m.reply) el.append(mk("div", { className: "qt" }, mk("b", { textContent: m.reply.name }), m.reply.text));
+  if (m.img) el.append(mk("img", { src: m.img, alt: "Photo", onclick: () => { $("lbImg").src = m.img; $("lb").classList.remove("hide"); } }));
+  if (m.audio) el.append(mk("audio", { controls: true, preload: "metadata", src: m.audio }));
+  if (m.doc) el.append(mk("a", { className: "doc", textContent: "📄 " + m.doc.name, href: m.doc.data, download: m.doc.name }));
+  if (m.loc) el.append(mk("a", { className: "doc", textContent: "📍 लोकेशन देखो", href: "https://www.google.com/maps?q=" + m.loc.lat + "," + m.loc.lng, target: "_blank", rel: "noopener" }));
+  if (m.poll) el.append(pollView(d, m));
+  if (m.text) el.append(document.createTextNode(m.text));
+  const rx = Object.values(m.reactions || {});
+  if (rx.length) el.append(mk("div", { className: "rx", textContent: [...new Set(rx)].join("") + " " + rx.length }));
+  const ms = m.createdAt?.toMillis?.() || 0;
+  el.append(mk("i", { textContent: fmt(m.createdAt) + (m.edited ? " · एडिटेड" : "") + (starSet.has(openId + "_" + d.id) ? " ⭐" : "") + (mine ? (d.metadata.hasPendingWrites ? " 🕓" : ms && rd >= ms ? " ✓✓" : " ✓") : "") }));
+  el.onclick = ev => { if (!ev.target.closest("audio,img,a,button")) openActions(d, m, mine); };
+  return el;
+}
+function renderMsgs() {
+  if (!peer) return;
+  const box = $("msgs"), c = chats.find(x => x.id === openId), rd = c?.lastRead?.[peer.uid] || 0, now = Date.now();
+  const docs = msgDocs.filter(d => { const m = d.data(), ex = m.expAt?.toMillis?.(); return (!ex || ex > now) && (!searchQ || (m.text || "").toLowerCase().includes(searchQ)); });
+  const sigs = docs.map(d => { const m = d.data(), ms = m.createdAt?.toMillis?.() || 0; return d.id + (d.metadata.hasPendingWrites ? "p" : "") + (m.edited ? "e" : "") + JSON.stringify(m.reactions || 0) + JSON.stringify(m.votes || 0) + (starSet.has(openId + "_" + d.id) ? "*" : "") + (m.from === me.uid ? (ms && rd >= ms ? "r" : "s") : ""); });
+  const all = sigs.join() + searchQ;
+  if (all === lastSig) return; lastSig = all;
+  const keep = new Set(docs.map(d => d.id));
+  [...box.children].forEach(ch => { if (!keep.has(ch.dataset.id)) ch.remove(); });
+  const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+  docs.forEach((d, i) => {
+    const cur = box.children[i];
+    if (cur && cur.dataset.id === d.id) {
+      if (cur.dataset.sig !== sigs[i]) { const n = buildMsg(d, rd); n.dataset.sig = sigs[i]; box.replaceChild(n, cur); }
+      return;
+    }
+    const n = buildMsg(d, rd); n.dataset.sig = sigs[i];
+    cur ? box.insertBefore(n, cur) : box.append(n);
+  });
+  if (atEnd) box.scrollTop = box.scrollHeight;
+}
+function notify(c) {
+  if (prefs[c.id]?.mute) return;
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const p = c.info?.[c.lastFrom]?.name || "New message", o = { body: c.lastMessage, icon: "icon-192.png", tag: c.id };
+  navigator.serviceWorker?.ready.then(r => r.showNotification(p, o)).catch(() => new Notification(p, o));
+}
+$("fIn").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f || !peer) return;
+  try { sendMsg(await hostImg(await shrink(f, 900, 0.65))); } catch (er) { alert("Photo nahi gayi: " + er.message); }
+};
+$("dpIn").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  $("pErr").textContent = "DP lag rahi hai…";
+  try {
+    const url = await hostImg(await shrink(f, 400, 0.8));
+    await setDoc(doc(db, "dps", me.uid), { url, hide: !!meDoc?.hideDp });
+    dpCache[me.uid] = url; const n = $("pName").value || "?";
+    setAv($("pAv"), n, url); setAv($("meAv"), n, url); $("pErr").textContent = "";
+  } catch (er) { $("pErr").textContent = "DP save nahi hui: " + (er.code || er.message); }
+};
+$("lb").onclick = () => $("lb").classList.add("hide");
+"😀😂😍🥰😎😢😡👍🙏🔥🎉❤️😅🤔👏🙌💯😴🤝".match(/\p{Extended_Pictographic}\uFE0F?/gu).forEach(x => { const b = document.createElement("button"); b.type = "button"; b.textContent = x; b.onclick = () => { $("mInput").value += x; $("mInput").focus(); }; $("emo").appendChild(b); });
+$("eBtn").onclick = () => $("emo").classList.toggle("hide");
+const isBlk = () => (meDoc.blocked || []).includes(peer?.uid);
+function setBlk() {
+  $("mInput").value = lsGet("psb_dr_" + openId) || "";
+  showPin();
+  const g = !!(peer?.group || peer?.bot || peer?.notes || peer?.channel), gg = !!peer?.group;
+  $("dmBtn").classList.toggle("hide", !!(peer?.bot || peer?.channel));
+  $("gInfo").textContent = peer?.channel ? "ℹ चैनल जानकारी" : "ℹ ग्रुप जानकारी";
+  ["docBtn", "locBtn", "dmBtn", "srBtn", "galBtn", "pollBtn"].forEach(k => $(k).classList.toggle("hide", !!peer?.bot));
+  ["blkBtn", "repBtn", "aBtn", "vBtn"].forEach(k => $(k).classList.toggle("hide", g));
+  $("gInfo").classList.toggle("hide", !(gg || peer?.channel));
+  if (!peer?.group && !peer?.channel) { $("mInput").disabled = false; $("mInput").placeholder = "Message likho"; } $("blkBtn").textContent = isBlk() ? "✅ अनब्लॉक" : "🚫 ब्लॉक"; $("blkBtn").title = isBlk() ? "अनब्लॉक करो" : "ब्लॉक करो"; }
+$("blkBtn").onclick = async () => {
+  if (!peer) return;
+  const on = !isBlk();
+  if (!confirm(on ? "इस यूज़र को ब्लॉक करें? ये आपको message नहीं भेज पाएगा और आपकी DP नहीं देख पाएगा।" : "अनब्लॉक करें?")) return;
+  try {
+    await updateDoc(doc(db, "users", me.uid), { blocked: on ? arrayUnion(peer.uid) : arrayRemove(peer.uid) });
+    meDoc.blocked = on ? [...(meDoc.blocked || []), peer.uid] : (meDoc.blocked || []).filter(x => x !== peer.uid);
+    setBlk(); renderList();
+  } catch (er) { alert("Nahi hua: " + (er.code || er.message)); }
+};
+$("repBtn").onclick = async () => {
+  if (!peer || !confirm("इस यूज़र की रिपोर्ट करें?")) return;
+  try { await addDoc(collection(db, "reports"), { by: me.uid, against: peer.uid, chat: openId, at: serverTimestamp() }); alert("रिपोर्ट भेज दी गई।"); }
+  catch (er) { alert("Report nahi gayi: " + (er.code || er.message)); }
+};
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let lang = "hi-IN";
+$("lBtn").onclick = () => { lang = lang === "hi-IN" ? "en-IN" : "hi-IN"; $("lBtn").textContent = "भाषा: " + (lang === "hi-IN" ? "हि" : "EN"); };
+$("dBtn").onclick = () => {
+  if (!SR) return alert("Bolkar likhna Chrome ya Safari me chalta hai.");
+  if (sr) { sr.stop(); return; }
+  const base = $("mInput").value ? $("mInput").value + " " : "";
+  sr = new SR(); sr.lang = lang; sr.interimResults = true; sr.continuous = true;
+  sr.onresult = e => { $("mInput").value = base + [...e.results].map(r => r[0].transcript).join(" "); };
+  sr.onend = () => { sr = null; $("dBtn").classList.remove("live"); };
+  sr.onerror = () => {};
+  sr.start(); $("dBtn").classList.add("live");
+};
+let mr = null, chunks = [], t0 = 0, tick = null, cancelled = false;
+async function startRec() {
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(x => MediaRecorder.isTypeSupported(x));
+    mr = new MediaRecorder(st, { mimeType: mime, audioBitsPerSecond: 24000 }); chunks = []; cancelled = false;
+    mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+    mr.onstop = async () => {
+      st.getTracks().forEach(x => x.stop()); clearInterval(tick);
+      $("rBtn").classList.remove("live"); $("rBtn").textContent = "🎙"; $("rCancel").classList.add("hide");
+      const sec = Math.round((Date.now() - t0) / 1000); mr = null;
+      if (cancelled || sec < 1) return;
+      const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob(chunks, { type: chunks[0]?.type || "audio/webm" })); });
+      if (url.length > 900000) return alert("Voice message bahut lamba hai.");
+      sendMsg(null, { audio: url, dur: sec });
+    };
+    mr.start(); t0 = Date.now(); $("rBtn").classList.add("live"); $("rCancel").classList.remove("hide");
+    tick = setInterval(() => { const n = Math.round((Date.now() - t0) / 1000); $("rBtn").textContent = "■ " + Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); if (n >= (isPlus() ? 150 : 60)) mr.stop(); }, 500);
+  } catch (e) { alert("Mic ki permission do (ya browser me mic supported nahi hai)."); }
+}
+$("rBtn").onclick = () => mr ? mr.stop() : startRec();
+$("rCancel").onclick = () => { cancelled = true; mr && mr.stop(); };
+
+// ================= GROUPS =================
+const mk = (t, p = {}, ...k) => { const e = document.createElement(t); Object.assign(e, p); k.forEach(x => e.append(x)); return e; };
+async function findUser(ph) {
+  const p = norm(ph); if (p.length !== 10) return null;
+  const q = await getDocs(query(collection(db, "users"), where("phone", "==", p), limit(1)));
+  return q.empty ? null : q.docs[0].data();
+}
+const gm = $("gm"), gc = $("gmCard");
+$("mnu").onclick = () => $("mnuBox").classList.toggle("hide");
+document.addEventListener("click", e => { if (!e.target.closest("#mnu")) $("mnuBox").classList.add("hide"); });
+gm.onclick = e => { if (e.target === gm) gm.classList.add("hide"); };
+
+$("gNew").onclick = () => {
+  const picked = new Map(); gc.innerHTML = "";
+  const nm = mk("input", { className: "f", placeholder: "ग्रुप का नाम", maxLength: 40 });
+  const ph = mk("input", { className: "f", placeholder: "सदस्य का मोबाइल नंबर", inputMode: "numeric" });
+  const chips = mk("div"), err = mk("p", { className: "err" });
+  const chk = mk("input", { type: "checkbox" });
+  const draw = () => { chips.innerHTML = ""; picked.forEach(u => chips.append(mk("div", { className: "chip", textContent: u.name + " · " + u.phone + "  ✕", onclick: () => { picked.delete(u.uid); draw(); } }))); };
+  const add = mk("button", { className: "btn ghost sm", textContent: "जोड़ो", onclick: async () => {
+    err.textContent = "";
+    try {
+      const u = await findUser(ph.value);
+      if (!u) err.textContent = "इस नंबर पर कोई यूज़र नहीं मिला।";
+      else if (u.uid === me.uid) err.textContent = "आप पहले से ग्रुप में हैं।";
+      else if (picked.size >= 49) err.textContent = "ग्रुप में अधिकतम 50 सदस्य।";
+      else { picked.set(u.uid, u); ph.value = ""; draw(); }
+    } catch (e) { err.textContent = "खोज नहीं हुई: " + (e.code || e.message); }
+  } });
+  const go = mk("button", { className: "btn", textContent: "ग्रुप बनाओ", onclick: async () => {
+    const name = nm.value.trim();
+    if (name.length < 2) return err.textContent = "ग्रुप का नाम लिखें।";
+    if (!picked.size) return err.textContent = "कम से कम एक सदस्य जोड़ें।";
+    const info = { [me.uid]: { name: meDoc.name, phone: meDoc.phone } };
+    picked.forEach(u => info[u.uid] = { name: u.name, phone: u.phone });
+    const ref = doc(collection(db, "chats"));
+    try {
+      await setDoc(ref, { group: true, name, members: [me.uid, ...picked.keys()], admins: [me.uid], adminOnly: chk.checked, info, createdBy: me.uid, lastMessage: "ग्रुप बनाया गया", lastFrom: me.uid, lastName: meDoc.name, lastAt: serverTimestamp(), unread: {} });
+      gm.classList.add("hide"); openChat({ group: true, id: ref.id, name, uid: "g_" + ref.id });
+    } catch (e) { err.textContent = "ग्रुप नहीं बना: " + (e.code || e.message); }
+  } });
+  const lab = mk("label", { style: "display:flex;gap:8px;align-items:center;margin:6px 0 14px;font-size:14px" }, chk, "सिर्फ़ एडमिन संदेश भेज सकें");
+  gc.append(mk("h1", { textContent: "नया ग्रुप" }), nm, mk("div", { style: "display:flex;gap:8px" }, ph, add), err, chips, lab, go,
+    mk("button", { className: "btn ghost", style: "margin-top:8px", textContent: "बंद करो", onclick: () => gm.classList.add("hide") }));
+  gm.classList.remove("hide");
+};
+
+$("gInfo").onclick = () => { if (peer?.channel) return chInfo(); const c = chats.find(x => x.id === openId); if (c) { drawInfo(c); gm.classList.remove("hide"); } };
+async function gAct(c, data) {
+  try { await updateDoc(doc(db, "chats", c.id), data); setTimeout(() => { const n = chats.find(x => x.id === c.id); n && drawInfo(n); }, 350); }
+  catch (e) { alert("नहीं हुआ: " + (e.code || e.message)); }
+}
+function drawInfo(c) {
+  const adm = (c.admins || []).includes(me.uid); gc.innerHTML = "";
+  gc.append(mk("h1", { textContent: c.name }), mk("p", { className: "sub", textContent: c.members.length + " सदस्य" }));
+  if (adm) {
+    const chk = mk("input", { type: "checkbox", checked: !!c.adminOnly, onchange: () => gAct(c, { adminOnly: chk.checked }) });
+    gc.append(mk("label", { style: "display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px" }, chk, "सिर्फ़ एडमिन संदेश भेज सकें"));
+  } else gc.append(mk("p", { className: "sub", textContent: c.adminOnly ? "अभी सिर्फ़ एडमिन संदेश भेज सकते हैं।" : "सभी सदस्य संदेश भेज सकते हैं।" }));
+  c.members.forEach(uid => {
+    const i = c.info?.[uid] || { name: "User" }, isA = (c.admins || []).includes(uid), self = uid === me.uid;
+    const btns = mk("div", { style: "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end" });
+    if (adm && !self) btns.append(
+      isA ? mk("button", { className: "btn ghost sm", textContent: "एडमिन हटाओ", onclick: () => confirm(i.name + " को एडमिन से हटाएं?") && gAct(c, { admins: arrayRemove(uid) }) })
+          : mk("button", { className: "btn ghost sm", textContent: "एडमिन बनाओ", onclick: () => confirm(i.name + " को एडमिन बनाएं?") && gAct(c, { admins: arrayUnion(uid) }) }),
+      mk("button", { className: "btn ghost sm", style: "color:#e53935", textContent: "ग्रुप से हटाओ", onclick: () => confirm(i.name + " को ग्रुप से हटाएं?") && gAct(c, { members: arrayRemove(uid), admins: arrayRemove(uid), ["info." + uid]: deleteField() }) }));
+    gc.append(mk("div", { className: "mrow", style: "flex-wrap:wrap" }, mk("span", { textContent: i.name + (self ? " (आप)" : "") + (isA ? " • एडमिन" : "") }), btns));
+  });
+  if (adm) {
+    const ph = mk("input", { className: "f", placeholder: "नया सदस्य: मोबाइल नंबर", inputMode: "numeric", style: "margin:12px 0 0" });
+    gc.append(mk("div", { style: "display:flex;gap:8px;margin-top:6px" }, ph, mk("button", { className: "btn ghost sm", textContent: "जोड़ो", onclick: async () => {
+      try {
+        const u = await findUser(ph.value);
+        if (!u) return alert("इस नंबर पर कोई यूज़र नहीं मिला।");
+        if (c.members.includes(u.uid)) return alert("ये पहले से ग्रुप में है।");
+        if (c.members.length >= 50) return alert("अधिकतम 50 सदस्य।");
+        gAct(c, { members: arrayUnion(u.uid), ["info." + u.uid]: { name: u.name, phone: u.phone } });
+      } catch (e) { alert("नहीं हुआ: " + (e.code || e.message)); }
+    } })));
+  }
+  gc.append(mk("button", { className: "btn ghost", style: "margin-top:14px", textContent: "ग्रुप छोड़ो", onclick: async () => {
+    if ((c.admins || []).length === 1 && c.admins[0] === me.uid && c.members.length > 1) return alert("आप अकेले एडमिन हैं। पहले किसी को एडमिन बनाएं।");
+    if (!confirm("ग्रुप छोड़ें?")) return;
+    try {
+      await updateDoc(doc(db, "chats", c.id), { members: arrayRemove(me.uid), admins: arrayRemove(me.uid) });
+      gm.classList.add("hide"); peer = null; unsubMsgs && unsubMsgs();
+      $("chat").classList.add("hide"); $("noChat").classList.remove("hide"); $("app").classList.remove("open");
+    } catch (e) { alert("नहीं हुआ: " + (e.code || e.message)); }
+  } }), mk("button", { className: "btn", style: "margin-top:8px", textContent: "बंद करो", onclick: () => gm.classList.add("hide") }));
+}
+async function sendGroup(img, ex, text) {
+  const c = chats.find(x => x.id === openId); if (!c) return;
+  if (c.adminOnly && !(c.admins || []).includes(me.uid)) return alert("इस ग्रुप में अभी सिर्फ़ एडमिन संदेश भेज सकते हैं।");
+  if (sr) sr.abort();
+  if (!img && !ex) $("mInput").value = "";
+  const up = { lastMessage: ex ? (ex.audio ? "🎙 Voice message" : ex.doc ? "📄 Document" : ex.poll ? "📊 पोल" : "📍 Location") : img ? "📷 Photo" : text.slice(0, 80), lastFrom: me.uid, lastName: meDoc.name, lastAt: serverTimestamp() };
+  c.members.forEach(m => { if (m !== me.uid) up["unread." + m] = increment(1); });
+  try {
+    const w1 = updateDoc(doc(db, "chats", openId), up);
+    const w2 = postMsg(openId, { from: me.uid, name: meDoc.name, text, ...(img ? { img } : {}), ...(ex || {}), ...extra(openId), createdAt: serverTimestamp() });
+    await Promise.all([w1, w2]);
+  } catch (e) { alert("Message nahi gaya: " + (e.code || e.message)); if (!img && !ex) $("mInput").value = text; }
+}
+
+// ================= CALLS (WebRTC) =================
+const TURN_URLS = "", TURN_USER = "", TURN_PASS = ""; // वैकल्पिक: बेहतर कॉल कनेक्शन के लिए TURN सर्वर
+const ICE = { iceCandidatePoolSize: 4, iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }, ...(TURN_URLS ? [{ urls: TURN_URLS.split(","), username: TURN_USER, credential: TURN_PASS }] : [])] };
+let prewarm = null;
+function dropPrewarm() { const p = prewarm; prewarm = null; p && p.p.then(st => st.getTracks().forEach(t => t.stop())).catch(() => {}); }
+let pc = null, lstr = null, callRef = null, unsubCall = [], pend = [], ringT = null, incId = null, incData = null;
+function endCallUI() {
+  unsubCall.forEach(f => f()); unsubCall = []; clearTimeout(ringT);
+  if (pc) { try { pc.close(); } catch (e) {} } pc = null;
+  lstr && lstr.getTracks().forEach(t => t.stop()); lstr = null;
+  $("rv").srcObject = null; $("lv").srcObject = null; pend = []; callRef = null;
+  $("call").classList.add("hide"); $("inc").classList.add("hide");
+}
+async function hang() { const r = callRef; endCallUI(); r && updateDoc(r, { status: "ended" }).catch(() => {}); }
+async function setupPc(type) {
+  const pw = prewarm; prewarm = null;
+  lstr = (pw && callRef && pw.id === callRef.id && type === "audio") ? await pw.p.catch(() => null) : null;
+  if (!lstr) lstr = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" });
+  pc = new RTCPeerConnection(ICE);
+  lstr.getTracks().forEach(t => pc.addTrack(t, lstr));
+  pc.ontrack = e => { $("rv").srcObject = e.streams[0]; };
+  pc.onicecandidate = e => e.candidate && callRef && addDoc(collection(db, "calls", callRef.id, "cands"), { by: me.uid, c: JSON.stringify(e.candidate) }).catch(() => {});
+  pc.onconnectionstatechange = () => { if (!pc) return; if (pc.connectionState === "failed") hang(); else if (pc.connectionState === "connected") $("cst").textContent = "जुड़ गए"; };
+  $("lv").srcObject = lstr; $("lv").classList.toggle("hide", type !== "video");
+  $("call").classList.toggle("audio", type !== "video"); $("cCam").classList.toggle("hide", type !== "video");
+  $("call").classList.remove("hide");
+}
+function watchCands(id) {
+  unsubCall.push(onSnapshot(collection(db, "calls", id, "cands"), s => s.docChanges().forEach(ch => {
+    if (ch.type !== "added") return;
+    const d = ch.doc.data(); if (d.by === me.uid || !pc) return;
+    const c = JSON.parse(d.c);
+    pc.remoteDescription ? pc.addIceCandidate(c).catch(() => {}) : pend.push(c);
+  }), () => {}));
+}
+const flush = () => { pend.forEach(c => pc && pc.addIceCandidate(c).catch(() => {})); pend = []; };
+async function startCall(type) {
+  if (!peer || peer.group || pc) return;
+  if (!navigator.mediaDevices || !window.RTCPeerConnection) return alert("इस ब्राउज़र में कॉल सपोर्ट नहीं है।");
+  try {
+    callRef = doc(collection(db, "calls"));
+    await setupPc(type);
+    $("cname").textContent = peer.name; $("cst").textContent = "कॉल हो रही है…";
+    const off = await pc.createOffer(); await pc.setLocalDescription(off);
+    await setDoc(callRef, { from: me.uid, to: peer.uid, fromName: meDoc.name, type, status: "ringing", offer: { type: off.type, sdp: off.sdp }, at: serverTimestamp() });
+    watchCands(callRef.id);
+    unsubCall.push(onSnapshot(callRef, async s => {
+      const d = s.data(); if (!d || !pc) return;
+      if (d.answer && !pc.currentRemoteDescription) { await pc.setRemoteDescription(d.answer); flush(); }
+      if (d.status === "declined" || d.status === "ended") endCallUI();
+    }, () => {}));
+    ringT = setTimeout(() => { if (pc && !pc.currentRemoteDescription) hang(); }, 45000);
+  } catch (e) { alert("कॉल नहीं लगी: " + (e.message || e.code)); endCallUI(); }
+}
+function listenCalls() {
+  if (window._cl) return; window._cl = 1;
+  onSnapshot(query(collection(db, "calls"), where("to", "==", me.uid), where("status", "==", "ringing")), s => s.docChanges().forEach(ch => {
+    if (ch.type === "removed") { if (incId === ch.doc.id && !pc) { $("inc").classList.add("hide"); incId = null; dropPrewarm(); } return; }
+    if (ch.type !== "added") return;
+    const d = ch.doc.data(), t = d.at?.toMillis?.() || Date.now();
+    if (Date.now() - t > 60000) return;
+    if (pc || incId) { updateDoc(ch.doc.ref, { status: "declined" }).catch(() => {}); return; }
+    incId = ch.doc.id; incData = d;
+    if (d.type === "audio" && navigator.mediaDevices) { dropPrewarm(); prewarm = { id: ch.doc.id, p: navigator.mediaDevices.getUserMedia({ audio: true }) }; prewarm.p.catch(() => {}); }
+    $("incName").textContent = d.fromName + (d.type === "video" ? " — वीडियो कॉल" : " — ऑडियो कॉल");
+    $("inc").classList.remove("hide");
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+  }), () => {});
+}
+$("aBtn").onclick = () => startCall("audio");
+$("vBtn").onclick = () => startCall("video");
+$("incNo").onclick = () => { dropPrewarm(); incId && updateDoc(doc(db, "calls", incId), { status: "declined" }).catch(() => {}); $("inc").classList.add("hide"); incId = null; };
+$("incYes").onclick = async () => {
+  const id = incId, d = incData; if (!id) return;
+  $("inc").classList.add("hide"); incId = null;
+  try {
+    callRef = doc(db, "calls", id); await setupPc(d.type);
+    $("cname").textContent = d.fromName; $("cst").textContent = "जुड़ रहे हैं…";
+    watchCands(id);
+    await pc.setRemoteDescription(d.offer); flush();
+    const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+    await updateDoc(callRef, { answer: { type: ans.type, sdp: ans.sdp }, status: "accepted" });
+    unsubCall.push(onSnapshot(callRef, s => { const x = s.data(); if (x && (x.status === "ended" || x.status === "declined")) endCallUI(); }, () => {}));
+  } catch (e) { alert("कॉल नहीं जुड़ी: " + (e.message || e.code)); hang(); }
+};
+$("cEnd").onclick = hang;
+$("cMute").onclick = () => { const t = lstr?.getAudioTracks()[0]; if (t) { t.enabled = !t.enabled; $("cMute").textContent = t.enabled ? "🎤" : "🔇"; } };
+$("cCam").onclick = () => { const t = lstr?.getVideoTracks()[0]; if (t) { t.enabled = !t.enabled; $("cCam").textContent = t.enabled ? "📷" : "🚫"; } };
+
+// ================= APP LOCK (पासवर्ड) =================
+const PINK = "psb_pin";
+const getPin = () => { try { return JSON.parse(localStorage.getItem(PINK)); } catch (e) { return null; } };
+const sha = async (salt, pin) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pin)))].map(b => b.toString(16).padStart(2, "0")).join("");
+let lockBuf = "", lockTry = 0, lockUntil = 0, hiddenAt = 0;
+const drawDots = () => document.querySelectorAll("#lkDots i").forEach((d, i) => d.classList.toggle("on", i < lockBuf.length));
+function showLock() {
+  if (!getPin()) return;
+  lockBuf = ""; drawDots(); $("lkErr").textContent = "";
+  document.body.classList.remove("cover"); $("lock").classList.remove("hide");
+  $("lkBio").classList.toggle("hide", !hasBio()); if (hasBio()) setTimeout(tryBio, 400);
+}
+async function pressKey(k) {
+  if ($("lock").classList.contains("hide") || Date.now() < lockUntil) return;
+  if (k === "⌫") lockBuf = lockBuf.slice(0, -1); else if (lockBuf.length < 4) lockBuf += k;
+  drawDots();
+  if (lockBuf.length < 4) return;
+  let ok = false;
+  try { const p = getPin(); ok = !!p && (await sha(p.salt, lockBuf)) === p.hash; } catch (e) {}
+  lockBuf = ""; drawDots();
+  if (ok) { lockTry = 0; $("lkErr").textContent = ""; $("lock").classList.add("hide"); return; }
+  $("lkErr").textContent = "गलत पासवर्ड";
+  if (++lockTry >= 5) { lockTry = 0; lockUntil = Date.now() + 30000; $("lkErr").textContent = "5 बार गलत। 30 सेकंड रुकें।"; }
+}
+["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(k => $("lkPad").append(k ? mk("button", { textContent: k, onclick: () => pressKey(k) }) : mk("span")));
+addEventListener("keydown", e => { if (/^[0-9]$/.test(e.key)) pressKey(e.key); else if (e.key === "Backspace") pressKey("⌫"); });
+let rstTry = 0, rstUntil = 0;
+function resetModal() {
+  gc.innerHTML = "";
+  const ph = mk("input", { className: "f", inputMode: "numeric", maxLength: 15, placeholder: "खाते से जुड़ा मोबाइल नंबर" });
+  const err = mk("p", { className: "err" });
+  const close = mk("button", { className: "btn ghost", style: "margin-top:8px", textContent: "बंद करो", onclick: () => gm.classList.add("hide") });
+  const go = mk("button", { className: "btn", textContent: "आगे बढ़ो", onclick: async () => {
+    err.textContent = "";
+    if (Date.now() < rstUntil) return err.textContent = "बहुत बार गलत। कुछ देर बाद फिर कोशिश करें।";
+    try {
+      const p = getPin() || {}, n = norm(ph.value); let ok = false;
+      if (n.length === 10) {
+        if (p.ph) ok = (await sha("psb", "ph:" + n)) === p.ph;
+        else if (meDoc?.phone) ok = n === meDoc.phone;
+        else return err.textContent = "खाता लोड हो रहा है, थोड़ी देर बाद कोशिश करें।";
+      }
+      if (!ok) { if (++rstTry >= 5) { rstTry = 0; rstUntil = Date.now() + 60000; } return err.textContent = "ये नंबर आपके खाते का नहीं है।"; }
+      rstTry = 0; newPass(n);
+    } catch (e) { err.textContent = "जांच नहीं हो पाई।"; }
+  } });
+  gc.append(mk("h1", { textContent: "पासवर्ड रीसेट" }), mk("p", { className: "sub", textContent: "अपने खाते से जुड़ा मोबाइल नंबर डालें। सही होने पर नया पासवर्ड लगा सकेंगे।" }), ph, err, go, close);
+  gm.classList.remove("hide");
+}
+function newPass(n) {
+  gc.innerHTML = "";
+  const inp = t => mk("input", { className: "f", type: "password", inputMode: "numeric", maxLength: 4, placeholder: t });
+  const a = inp("नया पासवर्ड (4 अंक)"), b = inp("नया पासवर्ड फिर से"), err = mk("p", { className: "err" });
+  const save = mk("button", { className: "btn", textContent: "नया पासवर्ड लगाओ", onclick: async () => {
+    if (!/^\d{4}$/.test(a.value)) return err.textContent = "पासवर्ड ठीक 4 अंकों का हो।";
+    if (a.value !== b.value) return err.textContent = "दोनों पासवर्ड एक जैसे नहीं हैं।";
+    try {
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(8))).join("");
+      localStorage.setItem(PINK, JSON.stringify({ salt, hash: await sha(salt, a.value), ph: await sha("psb", "ph:" + n) }));
+      gm.classList.add("hide"); $("lock").classList.add("hide"); alert("नया पासवर्ड लग गया।");
+    } catch (e) { err.textContent = "सेव नहीं हुआ।"; }
+  } });
+  gc.append(mk("h1", { textContent: "नया पासवर्ड" }), a, b, err, save);
+}
+$("lkForgot").onclick = resetModal;
+$("lkChange").onclick = pinModal;
+document.addEventListener("visibilitychange", () => {
+  if (!getPin()) return;
+  if (document.hidden) { hiddenAt = Date.now(); document.body.classList.add("cover"); }
+  else { document.body.classList.remove("cover"); if (Date.now() - hiddenAt > 20000 && !pc) showLock(); }
+});
+const BIOK = "psb_bio";
+const hasBio = () => { try { return localStorage.getItem(BIOK); } catch (e) { return null; } };
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+let bioBusy = false;
+async function enableBio() {
+  const cred = await navigator.credentials.create({ publicKey: {
+    challenge: rnd(32), rp: { name: "PSB Chat" },
+    user: { id: rnd(16), name: meDoc?.name || "user", displayName: meDoc?.name || "user" },
+    pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
+    timeout: 60000 } });
+  localStorage.setItem(BIOK, b64(cred.rawId));
+}
+async function tryBio() {
+  const id = hasBio();
+  if (!id || bioBusy || $("lock").classList.contains("hide")) return;
+  bioBusy = true;
+  try {
+    const r = await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: unb64(id), transports: ["internal"] }], userVerification: "required", timeout: 60000 } });
+    if (r) { lockTry = 0; $("lkErr").textContent = ""; $("lock").classList.add("hide"); }
+  } catch (e) { $("lkErr").textContent = "पासवर्ड डालें, या ऊपर के बटन से फिर कोशिश करें।"; }
+  bioBusy = false;
+}
+$("lkBio").onclick = tryBio;
+function pinModal() {
+  const has = !!getPin(); gc.innerHTML = "";
+  const inp = ph => mk("input", { className: "f", type: "password", inputMode: "numeric", maxLength: 4, placeholder: ph });
+  const cur = inp("मौजूदा पासवर्ड"), n1 = inp("नया 4 अंकों का पासवर्ड"), n2 = inp("नया पासवर्ड फिर से"), err = mk("p", { className: "err" });
+  const okCur = async () => { const p = getPin(); return !p || (await sha(p.salt, cur.value)) === p.hash; };
+  const save = mk("button", { className: "btn", textContent: has ? "पासवर्ड बदलो" : "पासवर्ड लगाओ", onclick: async () => {
+    try {
+      if (!window.crypto?.subtle) return err.textContent = "लॉक के लिए HTTPS चाहिए।";
+      if (!(await okCur())) return err.textContent = "मौजूदा पासवर्ड गलत है।";
+      if (!/^\d{4}$/.test(n1.value)) return err.textContent = "पासवर्ड ठीक 4 अंकों का हो।";
+      if (n1.value !== n2.value) return err.textContent = "दोनों पासवर्ड एक जैसे नहीं हैं।";
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(8))).join("");
+      localStorage.setItem(PINK, JSON.stringify({ salt, hash: await sha(salt, n1.value), ph: meDoc?.phone ? await sha("psb", "ph:" + meDoc.phone) : getPin()?.ph }));
+      gm.classList.add("hide"); alert("ऐप लॉक चालू हो गया।");
+    } catch (e) { err.textContent = "सेव नहीं हुआ।"; }
+  } });
+  const rm = mk("button", { className: "btn ghost", style: "margin-top:8px", textContent: "लॉक हटाओ", onclick: async () => {
+    try { if (!(await okCur())) return err.textContent = "मौजूदा पासवर्ड गलत है।"; localStorage.removeItem(PINK); localStorage.removeItem("psb_bio"); gm.classList.add("hide"); alert("लॉक हटा दिया गया।"); }
+    catch (e) { err.textContent = "नहीं हुआ।"; }
+  } });
+  const bioOn = !!hasBio();
+  const bioBtn = mk("button", { className: "btn ghost", style: "margin-top:8px", textContent: bioOn ? "👆 फिंगरप्रिंट/फेस अनलॉक बंद करो" : "👆 फिंगरप्रिंट/फेस अनलॉक चालू करो", onclick: async () => {
+    if (bioOn) { try { localStorage.removeItem(BIOK); } catch (e) {} gm.classList.add("hide"); return alert("फिंगरप्रिंट/फेस अनलॉक बंद कर दिया।"); }
+    try {
+      if (!(await okCur())) return err.textContent = "पहले मौजूदा पासवर्ड सही डालें।";
+      if (!window.PublicKeyCredential) return err.textContent = "इस ब्राउज़र में फिंगरप्रिंट/फेस सपोर्ट नहीं है।";
+      await enableBio(); gm.classList.add("hide"); alert("फिंगरप्रिंट/फेस अनलॉक चालू हो गया। अगली बार ऐप खुलने पर यही माँगेगी।");
+    } catch (e) { err.textContent = e.name === "NotAllowedError" ? "अनुमति नहीं मिली, या फोन में फिंगरप्रिंट/फेस सेट नहीं है।" : "चालू नहीं हुआ: " + e.message; }
+  } });
+  gc.append(mk("h1", { textContent: "ऐप लॉक" }), mk("p", { className: "sub", textContent: "यह पासवर्ड सिर्फ़ इसी फोन पर रहता है। ऐप 20 सेकंड से ज़्यादा बैकग्राउंड में रहे तो अपने आप लॉक हो जाती है।" }),
+    ...(has ? [cur] : []), n1, n2, err, save, ...(has ? [rm, bioBtn] : []),
+    mk("button", { className: "btn ghost", style: "margin-top:8px", textContent: "बंद करो", onclick: () => gm.classList.add("hide") }));
+  gm.classList.remove("hide");
+}
+$("pinSet").onclick = pinModal;
+$("lockBtn").onclick = () => getPin() ? showLock() : pinModal();
+showLock();
+
+// ================= v2: actions, translate, forward, search, docs, location =================
+const closeBtn = () => mk("button", { className: "btn ghost", style: "margin-top:8px", textContent: "बंद करो", onclick: () => gm.classList.add("hide") });
+function extra(chatId) {
+  const c = chats.find(x => x.id === chatId), o = {};
+  if (replyTo) o.reply = replyTo;
+  if (c?.disappear) o.expAt = Timestamp.fromMillis(Date.now() + c.disappear);
+  setReply(null); return o;
+}
+function setReply(r) { replyTo = r; $("rbar").classList.toggle("hide", !r); if (r) $("rtxt").textContent = r.name + ": " + r.text; }
+$("rx").onclick = () => setReply(null);
+
+function openActions(d, m, mine) {
+  gc.innerHTML = "";
+  const b = (t, f) => mk("button", { className: "btn ghost", style: "margin-bottom:8px;text-align:left", textContent: t, onclick: () => { gm.classList.add("hide"); f(); } });
+  if (!(peer.bot || peer.channel)) {
+    const row = mk("div", { style: "display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap" });
+    ["❤️", "👍", "😂", "😮", "😢", "🙏"].forEach(e => row.append(mk("button", { className: "chip", style: "font-size:22px", textContent: e, onclick: async () => {
+      gm.classList.add("hide");
+      try { await updateDoc(d.ref, { ["reactions." + me.uid]: m.reactions?.[me.uid] === e ? deleteField() : e }); } catch (er) { alert("नहीं हुआ: " + (er.code || er.message)); }
+    } })));
+    gc.append(row, b("↩ जवाब दो", () => { setReply({ name: mine ? "आप" : (m.name || peer.name), text: previewOf(m) }); $("mInput").focus(); }));
+  }
+  if (m.text) gc.append(b("🌐 अनुवाद", () => translate(m.text)), b("📋 कॉपी", () => navigator.clipboard?.writeText(m.text)));
+  if (!(peer.bot || peer.channel)) {
+    gc.append(b("↪ फॉरवर्ड", () => forwardModal(m)));
+    if (mine && m.text && Date.now() - (m.createdAt?.toMillis?.() || 0) < 300000) gc.append(b("✏️ एडिट (5 मिनट तक)", async () => {
+      const t = prompt("संदेश बदलें:", m.text);
+      if (t && t.trim()) try { await updateDoc(d.ref, { text: t.trim().slice(0, 2000), edited: true }); } catch (e) { alert("एडिट नहीं हुआ: " + (e.code || e.message)); }
+    }));
+    if (mine) gc.append(b("🗑 सबके लिए डिलीट", () => confirm("ये संदेश डिलीट करें?") && deleteDoc(d.ref)));
+  }
+  if (!peer.bot) gc.append(b(starSet.has(openId + "_" + d.id) ? "⭐ स्टार हटाओ" : "⭐ स्टार करो", () => toggleStar(d, m)));
+  const cc = chats.find(x => x.id === openId);
+  if (cc && !peer.channel && (!cc.group || (cc.admins || []).includes(me.uid))) gc.append(b("📌 पिन करो", () => updateDoc(doc(db, "chats", openId), { pinned: { id: d.id, text: previewOf(m), by: meDoc.name } }).catch(e => alert("पिन नहीं हुआ: " + (e.code || e.message)))));
+  gc.append(closeBtn()); gm.classList.remove("hide");
+}
+function translate(text) {
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "अनुवाद" }), mk("p", { className: "sub", textContent: text.slice(0, 200) }));
+  const out = mk("p", { style: "white-space:pre-wrap;margin:12px 0" }), wrap = mk("div");
+  [["en", "English"], ["hi", "हिन्दी"], ["ur", "اردو"], ["mr", "मराठी"], ["gu", "ગુજરાતી"], ["pa", "ਪੰਜਾਬੀ"], ["bn", "বাংলা"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["es", "Español"], ["ar", "العربية"]].forEach(([c, n]) => wrap.append(mk("button", { className: "chip", textContent: n, onclick: async () => {
+    out.textContent = "…";
+    try {
+      const src = /[\u0900-\u097F]/.test(text) ? "hi" : "en";
+      if (src === c) { out.textContent = "संदेश पहले से इसी भाषा में है।"; return; }
+      if (!("Translator" in self)) throw 0;
+      const tr = await Translator.create({ sourceLanguage: src, targetLanguage: c });
+      out.textContent = await tr.translate(text);
+    } catch (e) { out.textContent = ""; window.open("https://translate.google.com/?sl=auto&tl=" + c + "&text=" + encodeURIComponent(text) + "&op=translate", "_blank", "noopener"); }
+  } })));
+  gc.append(wrap, out, mk("p", { className: "sub", textContent: "ब्राउज़र में अनुवाद न हो सके तो Google Translate का पेज खुलेगा।" }), closeBtn());
+  gm.classList.remove("hide");
+}
+async function postTo(c, p) {
+  const last = p.audio ? "🎙 Voice message" : p.doc ? "📄 Document" : p.loc ? "📍 Location" : p.img ? "📷 Photo" : (p.text || "").slice(0, 80);
+  const up = { lastMessage: last, lastFrom: me.uid, lastName: meDoc.name, lastAt: serverTimestamp() };
+  c.members.forEach(m => { if (m !== me.uid) up["unread." + m] = increment(1); });
+  await updateDoc(doc(db, "chats", c.id), up);
+  await postMsg(c.id, { from: me.uid, name: meDoc.name, ...p, createdAt: serverTimestamp() });
+}
+function forwardModal(m) {
+  const p = { text: "", fwd: true }; ["text", "img", "audio", "doc", "loc", "dur"].forEach(k => { if (m[k] !== undefined) p[k] = m[k]; });
+  chatPicker("फॉरवर्ड करो (एक से ज़्यादा चुन सकते हैं)", null, async () => [p]);
+}
+$("srBtn").onclick = () => { $("sbar").classList.toggle("hide"); if (!$("sbar").classList.contains("hide")) $("sbar").focus(); else { searchQ = ""; lastSig = ""; renderMsgs(); } };
+$("sbar").oninput = () => { searchQ = $("sbar").value.trim().toLowerCase(); lastSig = ""; renderMsgs(); };
+$("docBtn").onclick = () => $("docIn").click();
+$("docIn").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f || !peer) return;
+  if (f.size > (isPlus() ? 650000 : 500000)) return alert("फ़ाइल " + (isPlus() ? "650" : "500") + " KB से छोटी होनी चाहिए। (PSB Plus में 650 KB तक)");
+  try { sendMsg(null, { doc: { name: f.name.slice(0, 60), data: await toData(f) } }); } catch (er) { alert("फ़ाइल नहीं गई।"); }
+};
+$("locBtn").onclick = () => {
+  if (!navigator.geolocation) return alert("इस ब्राउज़र में लोकेशन सपोर्ट नहीं है।");
+  navigator.geolocation.getCurrentPosition(p => sendMsg(null, { loc: { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) } }), () => alert("लोकेशन की अनुमति दें।"), { enableHighAccuracy: true, timeout: 15000 });
+};
+$("dmBtn").onclick = () => {
+  const c = chats.find(x => x.id === openId);
+  if (!c) return alert("पहले एक संदेश भेजें, फिर ये सेटिंग मिलेगी।");
+  if (c.group && !(c.admins || []).includes(me.uid)) return alert("ग्रुप में सिर्फ़ एडमिन ये बदल सकते हैं।");
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "गायब होने वाले मैसेज" }), mk("p", { className: "sub", textContent: "चालू करने पर नए संदेश तय समय बाद छुप जाते हैं, और भेजने वाले की ऐप उन्हें डिलीट कर देती है।" }));
+  [["बंद", 0], ["24 घंटे", 86400000], ["7 दिन", 604800000]].forEach(([n, v]) => gc.append(mk("button", { className: "btn" + ((c.disappear || 0) === v ? "" : " ghost"), style: "margin-bottom:8px", textContent: n, onclick: async () => {
+    try { await updateDoc(doc(db, "chats", c.id), { disappear: v }); gm.classList.add("hide"); } catch (e) { alert("नहीं हुआ: " + (e.code || e.message)); }
+  } })));
+  gc.append(closeBtn()); gm.classList.remove("hide");
+};
+
+// ================= PSB AI (बिना API, नियम-आधारित सहायक) =================
+const botKey = "psb_ai";
+let botMsgs = []; try { botMsgs = JSON.parse(localStorage.getItem(botKey)) || []; } catch (e) {}
+const botDocs = () => botMsgs.map((m, i) => ({ id: "b" + i, ref: null, metadata: { hasPendingWrites: false }, data: () => ({ from: m.from, text: m.text, createdAt: { toMillis: () => m.t, toDate: () => new Date(m.t) } }) }));
+function botReply(q) {
+  const t = q.trim(), l = t.toLowerCase();
+  if (/^(hi|hello|hey|नमस्ते|हेलो|हाय)/.test(l)) return "नमस्ते " + meDoc.name + "! 'मदद' लिखें, मैं बताऊँगा मैं क्या-क्या कर सकता हूँ।";
+  if (/समय|टाइम|time/.test(l)) return "अभी समय है " + new Date().toLocaleTimeString("hi-IN");
+  if (/तारीख|तारिख|date|आज/.test(l)) return "आज की तारीख: " + new Date().toLocaleDateString("hi-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const ex = t.replace(/[x×]/g, "*").replace(/÷/g, "/").replace(/,/g, "");
+  if (/^[0-9+\-*/().%\s]+$/.test(ex) && /[0-9]/.test(ex) && /[+\-*/%]/.test(ex)) { try { const v = Function('"use strict";return (' + ex + ")")(); if (isFinite(v)) return t + " = " + +v.toFixed(6); } catch (e) {} }
+  if (/ग्रुप|group/.test(l)) return "👥 बटन दबाएं, नाम लिखें, नंबर से सदस्य जोड़ें। 'सिर्फ़ एडमिन संदेश भेज सकें' चुनने पर बाकी लोग सिर्फ़ पढ़ पाएंगे।";
+  if (/लॉक|पासवर्ड|lock|password/.test(l)) return "सेटिंग ⚙️ या प्रोफ़ाइल में 'ऐप लॉक' से पासवर्ड और फिंगरप्रिंट/फेस अनलॉक लगाएं। भूलने पर लॉक स्क्रीन पर 'रीसेट' से अपना नंबर डालें।";
+  if (/कॉल|call/.test(l)) return "किसी की 1:1 चैट खोलकर ऊपर 📞 (ऑडियो) या 🎥 (वीडियो) दबाएं।";
+  if (/स्टेटस|status/.test(l)) return "'मेरा स्टेटस' से फोटो या टेक्स्ट लगाएं। 24 घंटे में गायब हो जाता है और सिर्फ़ चैट वाले देखते हैं।";
+  if (/अनुवाद|translate/.test(l)) return "किसी भी संदेश पर टैप करें और '🌐 अनुवाद' चुनें।";
+  if (/थीम|theme|रंग/.test(l)) return "⚙️ सेटिंग में थीम (लाइट/डार्क/ऑटो) और रंग बदल सकते हैं।";
+  if (/मदद|help|क्या कर/.test(l)) return "मैं बता सकता हूँ: समय, तारीख, गणित (जैसे 12*5), और ऐप के फीचर: ग्रुप, लॉक, कॉल, स्टेटस, अनुवाद, थीम। मैं सीधा-सादा सहायक हूँ, असली AI नहीं।";
+  return "ये मुझे समझ नहीं आया। 'मदद' लिखकर देखें।";
+}
+function openBot() {
+  unsubMsgs && unsubMsgs(); unsubPeer && unsubPeer(); unsubMsgs = unsubPeer = null;
+  peer = { uid: "ai", name: "PSB AI 🤖", bot: true }; openId = "ai";
+  $("noChat").classList.add("hide"); $("chat").classList.remove("hide"); $("app").classList.add("open");
+  $("peerName").textContent = peer.name; $("peerPhone").textContent = "सहायक (बिना इंटरनेट API)"; setAv($("peerAv"), "P");
+  if (!botMsgs.length) botMsgs.push({ from: "ai", text: "नमस्ते " + meDoc.name + "! मैं PSB AI हूँ। 'मदद' लिखें।", t: Date.now() });
+  msgDocs = botDocs(); lastSig = ""; searchQ = ""; $("sbar").classList.add("hide"); setReply(null); setBlk(); renderMsgs(); renderList();
+}
+function botSend(text) {
+  if (!text) return; $("mInput").value = "";
+  botMsgs.push({ from: me.uid, text, t: Date.now() }, { from: "ai", text: botReply(text), t: Date.now() + 1 });
+  try { localStorage.setItem(botKey, JSON.stringify(botMsgs.slice(-80))); } catch (e) {}
+  msgDocs = botDocs(); renderMsgs(); renderList();
+}
+
+// ================= STATUS (24 घंटे) =================
+const dayAgo = () => Date.now();
+async function myStatuses() {
+  const q = await getDocs(query(collection(db, "statuses"), where("uid", "==", me.uid)));
+  const ok = [];
+  q.docs.forEach(d => { if ((d.data().exp?.toMillis?.() || 0) < Date.now()) deleteDoc(d.ref).catch(() => {}); else ok.push(d); });
+  return ok.sort((a, b) => (b.data().at?.toMillis?.() || 0) - (a.data().at?.toMillis?.() || 0));
+}
+const statusCard = (d, own) => { const x = d.data(); return mk("div", { className: "scard" }, mk("b", { textContent: own ? "आपका स्टेटस" : x.name }), mk("small", { style: "color:var(--mute);margin-left:8px", textContent: fmt(x.at) }),
+  x.text ? mk("p", { style: "margin:6px 0", textContent: x.text }) : "", x.img ? mk("img", { src: x.img, alt: "" }) : "",
+  own ? mk("button", { className: "btn ghost sm", style: "margin-top:8px", textContent: "हटाओ", onclick: async () => { await deleteDoc(d.ref).catch(() => {}); $("stMine").click(); } }) : ""); };
+$("stMine").onclick = async () => {
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "मेरा स्टेटस" }), mk("p", { className: "sub", textContent: "24 घंटे बाद गायब। सिर्फ़ वही देख सकते हैं जिनसे आपकी चैट है।" }));
+  const tx = mk("input", { className: "f", placeholder: "कुछ लिखो…", maxLength: 300 }), fi = mk("input", { type: "file", accept: "image/*", hidden: true }), err = mk("p", { className: "err" });
+  const post = async data => { try { await addDoc(collection(db, "statuses"), { uid: me.uid, name: meDoc.name, ...data, bg: Math.floor(Math.random() * 6), at: serverTimestamp(), exp: Timestamp.fromMillis(Date.now() + 86400000) }); loadStatuses().then(() => navTab === "status" && renderList()); $("stMine").click(); } catch (e) { err.textContent = "नहीं हुआ: " + (e.code || e.message); } };
+  fi.onchange = async () => { const f = fi.files[0]; if (f) post({ img: await toData(await shrink(f, 800, 0.7)), ...(tx.value.trim() ? { text: tx.value.trim() } : {}) }); };
+  gc.append(tx, mk("div", { style: "display:flex;gap:8px;margin-bottom:8px" }, mk("button", { className: "btn sm", textContent: "टेक्स्ट लगाओ", onclick: () => tx.value.trim() && post({ text: tx.value.trim() }) }), mk("label", { className: "btn ghost sm", style: "cursor:pointer" }, "📷 फोटो", fi)), err);
+  try { (await myStatuses()).forEach(d => gc.append(statusCard(d, true))); } catch (e) {}
+  gc.append(closeBtn()); gm.classList.remove("hide");
+};
+$("stView").onclick = async () => {
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "स्टेटस" }));
+  gm.classList.remove("hide");
+  const pids = [...new Set(chats.filter(c => !c.group).map(c => c.members.find(x => x !== me.uid)))].filter(p => p && !(meDoc.blocked || []).includes(p));
+  const all = [];
+  await Promise.all(pids.map(async p => { try { (await getDocs(query(collection(db, "statuses"), where("uid", "==", p)))).docs.forEach(d => { if ((d.data().exp?.toMillis?.() || 0) > Date.now()) all.push(d); }); } catch (e) {} }));
+  all.sort((a, b) => (b.data().at?.toMillis?.() || 0) - (a.data().at?.toMillis?.() || 0)).forEach(d => gc.append(statusCard(d, false)));
+  if (!all.length) gc.append(mk("p", { className: "sub", textContent: "अभी किसी का स्टेटस नहीं है।" }));
+  gc.append(closeBtn());
+};
+
+// ================= CONTACTS =================
+$("ctBtn").onclick = async () => {
+  if (!navigator.contacts?.select) return alert("कॉन्टैक्ट्स चुनने की सुविधा सिर्फ़ Android Chrome में है। नंबर खोजकर जोड़ें।");
+  try {
+    const picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
+    const nums = new Map();
+    picked.forEach(c => (c.tel || []).forEach(t => { const n = norm(t); if (n.length === 10 && n !== meDoc.phone) nums.set(n, (c.name || [])[0] || n); }));
+    const arr = [...nums.keys()].slice(0, 90), found = [];
+    gc.innerHTML = ""; gc.append(mk("h1", { textContent: "कॉन्टैक्ट्स" })); gm.classList.remove("hide");
+    for (let i = 0; i < arr.length; i += 30) { const q = await getDocs(query(collection(db, "users"), where("phone", "in", arr.slice(i, i + 30)))); q.docs.forEach(d => found.push(d.data())); }
+    gc.append(mk("p", { className: "h", style: "padding:6px 0", textContent: "ऐप पर हैं (" + found.length + ")" }));
+    found.forEach(u => gc.append(mk("button", { className: "btn ghost", style: "margin-bottom:8px;text-align:left", textContent: u.name + " · " + u.phone, onclick: () => { gm.classList.add("hide"); openChat(u); } })));
+    const miss = arr.filter(n => !found.some(u => u.phone === n));
+    gc.append(mk("p", { className: "h", style: "padding:10px 0 6px", textContent: "ऐप पर नहीं हैं (" + miss.length + ")" }));
+    miss.slice(0, 30).forEach(n => gc.append(mk("button", { className: "btn ghost", style: "margin-bottom:8px;text-align:left", textContent: nums.get(n) + " — बुलाओ", onclick: () => { const t = "PSB Chat पर आओ: " + location.origin; navigator.share ? navigator.share({ text: t }).catch(() => {}) : (location.href = "sms:" + n + "?body=" + encodeURIComponent(t)); } })));
+    gc.append(closeBtn());
+  } catch (e) { if (e.name !== "AbortError") alert("कॉन्टैक्ट्स नहीं मिले: " + (e.message || e.name)); }
+};
+
+// ================= SETTINGS + THEME =================
+const ACC = { blue: ["#1769d1", "#2f8cff", "#1558b8"], green: ["#0e7c66", "#2bb394", "#0a5c4b"], purple: ["#6a3fd1", "#9b6bff", "#5028a8"], orange: ["#d9570f", "#ff8a3d", "#b3430a"], pink: ["#c2185b", "#ff5c9a", "#9c1049"] };
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+function applyTheme() {
+  const th = lsGet("psb_theme"), ac = lsGet("psb_acc") || "blue", r = document.documentElement;
+  th ? r.setAttribute("data-theme", th) : r.removeAttribute("data-theme");
+  if (ac === "blue" || !ACC[ac]) ["--acc", "--acc2", "--grad"].forEach(k => r.style.removeProperty(k));
+  else { const [a, b, c] = ACC[ac]; r.style.setProperty("--acc", a); r.style.setProperty("--acc2", b); r.style.setProperty("--grad", "linear-gradient(135deg," + c + "," + b + ")"); }
+}
+applyTheme();
+function settings() {
+  gc.innerHTML = ""; const sec = t => mk("p", { className: "h", style: "padding:12px 0 6px", textContent: t });
+  const tg = (label, key, apply) => { const c = mk("input", { type: "checkbox", checked: !!meDoc[key], onchange: async () => {
+    try { await updateDoc(doc(db, "users", me.uid), { [key]: c.checked }); meDoc[key] = c.checked; await apply(c.checked); } catch (e) { c.checked = !c.checked; alert("नहीं हुआ: " + (e.code || e.message)); }
+  } }); return mk("label", { style: "display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px" }, c, label); };
+  gc.append(mk("h1", { textContent: "सेटिंग" }),
+    sec("थीम"), mk("div", {}, ...[["", "ऑटो"], ["light", "लाइट"], ["dark", "डार्क"]].map(([v, n]) => mk("button", { className: "chip", textContent: n, onclick: () => { lsSet("psb_theme", v); applyTheme(); } }))),
+    sec("रंग"), mk("div", {}, ...Object.keys(ACC).map(k => mk("button", { className: "chip", style: "background:" + ACC[k][1] + ";color:#fff;border:0", textContent: k, onclick: () => { lsSet("psb_acc", k); applyTheme(); } }))),
+    sec("अपग्रेड रिमाइंडर"), mk("div", {}, ...[["off", "बंद"], ["3", "हर 3 दिन"], ["7", "हर हफ़्ते"], ["30", "हर महीने"]].map(([v, n]) => mk("button", { className: "chip", textContent: ((lsGet(UPK) || "3") === v ? "✓ " : "") + n, onclick: () => { lsSet(UPK, v); settings(); } }))),
+    sec("प्राइवेसी"),
+    tg("Last seen / Online सबसे छुपाओ", "hideSeen", v => setDoc(doc(db, "presence", me.uid), { t: Date.now(), hide: v }, { merge: true })),
+    tg("मेरी DP छुपाओ", "hideDp", v => setDoc(doc(db, "dps", me.uid), { hide: v }, { merge: true })),
+    sec("प्लान और बिज़नेस"),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px", textContent: "⭐ PSB Plus", onclick: plusModal }),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px", textContent: "🏢 बिज़नेस अकाउंट / API", onclick: bizModal }),
+    sec("खाता"),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px", textContent: "🔔 सूचनाएं (ऐप बंद होने पर भी)", onclick: enablePush }),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px", textContent: "🔒 ऐप लॉक", onclick: pinModal }),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px", textContent: "✏️ प्रोफ़ाइल / DP बदलो", onclick: () => { gm.classList.add("hide"); openProfile(true); } }),
+    mk("button", { className: "btn", style: "margin-bottom:8px;background:#e53935", textContent: "⏻ लॉग आउट", onclick: () => confirm("लॉग आउट करें?") && (gm.classList.add("hide"), doLogout()) }),
+    closeBtn());
+  gm.classList.remove("hide");
+}
+$("setBtn").onclick = settings;
+$("lbSave").onclick = e => { e.stopPropagation(); const a = mk("a", { href: $("lbImg").src, download: "psb-" + Date.now() + ".jpg" }); document.body.append(a); a.click(); a.remove(); };
+$("lbShare").onclick = async e => {
+  e.stopPropagation();
+  try {
+    const bl = await (await fetch($("lbImg").src)).blob(), f = new File([bl], "psb-" + Date.now() + ".jpg", { type: bl.type || "image/jpeg" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else alert("इस ब्राउज़र में शेयर नहीं है। 'फोन गैलरी में सेव' दबाएं।");
+  } catch (er) {}
+};
+$("galBtn").onclick = () => {
+  const imgs = msgDocs.map(d => d.data()).filter(m => m.img);
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "चैट की फोटो" }));
+  const g = mk("div", { style: "display:grid;grid-template-columns:repeat(3,1fr);gap:6px" });
+  imgs.forEach(m => g.append(mk("img", { src: m.img, alt: "", style: "width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer", onclick: () => { gm.classList.add("hide"); $("lbImg").src = m.img; $("lb").classList.remove("hide"); } })));
+  gc.append(imgs.length ? g : mk("p", { className: "sub", textContent: "इस चैट में अभी कोई फोटो नहीं है।" }), closeBtn());
+  gm.classList.remove("hide");
+};
+
+// ================= एक से ज़्यादा चैट में भेजना + Share Target =================
+let renderListT = null;
+function renderList() { clearTimeout(renderListT); renderListT = setTimeout(renderListNow, 60); }
+function chatPicker(title, preview, makePayloads) {
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: title }));
+  if (preview) gc.append(preview);
+  const sel = new Set(), list = mk("div"), err = mk("p", { className: "err" });
+  const go = mk("button", { className: "btn", textContent: "भेजो (0)", onclick: async () => {
+    if (!sel.size) return err.textContent = "कम से कम एक चैट चुनें।";
+    go.disabled = true; go.textContent = "भेज रहे हैं…"; err.textContent = "";
+    try {
+      const ps = await makePayloads();
+      for (const c of sel) for (const p of ps) await postTo(c, p);
+      gm.classList.add("hide"); alert(sel.size + " चैट में भेज दिया।");
+    } catch (e) { err.textContent = "नहीं हुआ: " + (e.code || e.message); go.disabled = false; go.textContent = "भेजो (" + sel.size + ")"; }
+  } });
+  chats.forEach(c => {
+    const pid = c.group ? null : c.members.find(x => x !== me.uid);
+    if (pid && (meDoc.blocked || []).includes(pid)) return;
+    if (c.group && c.adminOnly && !(c.admins || []).includes(me.uid)) return;
+    const cb = mk("input", { type: "checkbox", onchange: () => { cb.checked ? sel.add(c) : sel.delete(c); go.textContent = "भेजो (" + sel.size + ")"; } });
+    list.append(mk("label", { className: "mrow", style: "cursor:pointer;justify-content:flex-start;gap:10px" }, cb, c.group ? "👥 " + c.name : c.members[0] === c.members[1] ? "📝 मेरे नोट्स" : (c.info?.[pid]?.name || "User")));
+  });
+  if (!list.children.length) list.append(mk("p", { className: "sub", textContent: "अभी कोई चैट नहीं है। पहले किसी से चैट शुरू करें।" }));
+  gc.append(list, err, go, closeBtn()); gm.classList.remove("hide");
+}
+let pendingShare = null, chatsReady = false;
+async function loadShare() {
+  if (!location.search.includes("share=1")) return;
+  history.replaceState(null, "", location.pathname);
+  try {
+    const c = await caches.open("psb-share"), mr = await c.match("__share/meta"); if (!mr) return;
+    const meta = await mr.json(), files = [];
+    for (let i = 0; i < meta.n; i++) { const r = await c.match("__share/f" + i); if (r) { const b = await r.blob(); files.push(new File([b], decodeURIComponent(r.headers.get("X-Name") || "file"), { type: b.type })); } }
+    await caches.delete("psb-share");
+    pendingShare = { text: [meta.title, meta.text, meta.url].filter(Boolean).join("\n"), files };
+    if (chatsReady) shareModal();
+  } catch (e) {}
+}
+function shareModal() {
+  if (!pendingShare) return;
+  const ps = pendingShare; pendingShare = null;
+  const wait = () => {
+    if (!$("lock").classList.contains("hide")) return setTimeout(wait, 500);
+    const pv = mk("div", { className: "scard" }, mk("b", { textContent: "शेयर हो रहा है" }),
+      ps.text ? mk("p", { style: "margin:6px 0;white-space:pre-wrap", textContent: ps.text.slice(0, 200) }) : "",
+      ps.files.length ? mk("p", { className: "sub", style: "margin:4px 0 0", textContent: ps.files.length + " फाइल" }) : "");
+    chatPicker("किसे भेजें?", pv, async () => {
+      const out = [];
+      if (ps.text) out.push({ text: ps.text.slice(0, 2000) });
+      for (const f of ps.files) {
+        if (f.type.startsWith("image/")) out.push({ text: "", img: await toData(await shrink(f, 900, 0.65)) });
+        else if (f.size <= 500000) out.push({ text: "", doc: { name: f.name.slice(0, 60), data: await toData(f) } });
+        else throw new Error("फ़ाइल 500 KB से बड़ी है: " + f.name);
+      }
+      if (!out.length) throw new Error("भेजने के लिए कुछ नहीं मिला।");
+      return out;
+    });
+  };
+  wait();
+}
+
+// ================= पैसा: प्लान (Plus), बिज़नेस, वॉलेट, UPI + UTR =================
+let cfg = {}, sub = null, bizDoc = null, wallet = null, bizReq = null, myPays = [];
+const isPlus = () => (sub?.until || 0) > Date.now();
+const bizMode = () => !!bizDoc?.approved && lsGet("psb_mode") === "biz";
+const rs = p => "₹" + ((p || 0) / 100).toFixed(2);
+const costOf = d => (cfg.perMsg || 0) + ((d.img || d.audio || d.doc) ? (cfg.perMedia || 0) : 0);
+const whenUnlocked = fn => { const t = () => $("lock").classList.contains("hide") ? fn() : setTimeout(t, 500); t(); };
+function refreshMe() {
+  if (!meDoc) return;
+  $("meName").textContent = (isPlus() ? "⭐ " : "") + meDoc.name;
+  $("mePhone").textContent = bizMode() ? "🏢 बिज़नेस • " + rs(wallet?.balance) : "+91 " + meDoc.phone;
+}
+async function postMsgRaw(chatId, data) {
+  if (!bizMode()) return addDoc(collection(db, "chats", chatId, "messages"), data);
+  const cost = costOf(data);
+  if ((wallet?.balance || 0) < cost) throw new Error("बैलेंस कम है। रिचार्ज करें।");
+  const b = writeBatch(db);
+  b.set(doc(collection(db, "chats", chatId, "messages")), { ...data, biz: true });
+  b.update(doc(db, "wallets", me.uid), { balance: increment(-cost), spent: increment(cost) });
+  return b.commit();
+}
+function listenMoney() {
+  if (window._ml) return; window._ml = 1;
+  const on = (ref, f) => onSnapshot(ref, x => { f(x); refreshMe(); }, () => {});
+  on(doc(db, "config", "app"), x => cfg = x.data() || {});
+  on(doc(db, "subs", me.uid), x => sub = x.data() || null);
+  on(doc(db, "biz", me.uid), x => bizDoc = x.data() || null);
+  on(doc(db, "wallets", me.uid), x => wallet = x.data() || null);
+  on(doc(db, "bizReq", me.uid), x => bizReq = x.data() || null);
+  onSnapshot(query(collection(db, "payments"), where("uid", "==", me.uid)), x => onPays(x.docs), () => {});
+  setTimeout(checkPending, 1500); setTimeout(upgradeReminder, 7000);
+}
+function onPays(docs) {
+  myPays = docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0));
+  let ack = []; try { ack = JSON.parse(lsGet("psb_ack")) || []; } catch (e) {}
+  myPays.forEach(p => {
+    if (p.status === "pending" || ack.includes(p.id + p.status)) return;
+    ack.push(p.id + p.status);
+    if ((p.reviewedAt?.toMillis?.() || 0) < Date.now() - 7 * 86400000) return;
+    const t = p.status === "approved" ? "✅ आपका भुगतान (" + (p.planName || "रिचार्ज") + " ₹" + p.amount + ") मंज़ूर हो गया।" : "❌ आपका भुगतान (UTR " + p.utr + ") रद्द हुआ।" + (p.warn ? "\n⚠️ " + p.warn : "");
+    botMsgs.push({ from: "ai", text: "📢 एडमिन का संदेश: " + t, t: Date.now() });
+    try { localStorage.setItem(botKey, JSON.stringify(botMsgs.slice(-80))); } catch (e) {}
+    if (peer?.bot) { msgDocs = botDocs(); renderMsgs(); }
+    renderList(); alert(t);
+  });
+  lsSet("psb_ack", JSON.stringify(ack.slice(-100)));
+}
+const payRow = p => mk("div", { className: "mrow", style: "flex-wrap:wrap" }, mk("span", { style: "white-space:pre-wrap", textContent: (p.planName || "रिचार्ज") + " ₹" + p.amount + " • " + ({ pending: "⏳ जाँच में", approved: "✅ मंज़ूर", rejected: "❌ रद्द" }[p.status] || p.status) + (p.status === "rejected" && p.warn ? "\n⚠️ " + p.warn : "") }));
+
+function startPay(info) {
+  if (!cfg.upi) return alert("एडमिन ने अभी UPI ID नहीं डाली है।");
+  info.t = Date.now(); lsSet("psb_payp", JSON.stringify(info));
+  const link = "upi://pay?pa=" + encodeURIComponent(cfg.upi) + "&pn=" + encodeURIComponent(cfg.upiName || "PSB Chat") + "&am=" + info.amount + "&cu=INR&tn=" + encodeURIComponent("PSB " + (info.planName || "Recharge"));
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "भुगतान" }),
+    mk("p", { className: "sub", textContent: "₹" + info.amount + " इस UPI ID पर भेजें: " + cfg.upi + "\nUPI ऐप न खुले तो नीचे का बटन दबाएं। भुगतान के बाद इस ऐप में लौटकर UTR नंबर भरें।", style: "white-space:pre-wrap" }),
+    mk("button", { className: "btn", style: "margin-bottom:8px", textContent: "UPI ऐप खोलो", onclick: () => { location.href = link; } }),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px", textContent: "UPI ID कॉपी करो", onclick: () => navigator.clipboard?.writeText(cfg.upi) }),
+    mk("button", { className: "btn ghost", textContent: "भुगतान हो गया → UTR भरो", onclick: utrModal }), closeBtn());
+  gm.classList.remove("hide");
+  setTimeout(() => { location.href = link; }, 300);
+}
+function checkPending() {
+  let pp = null; try { pp = JSON.parse(lsGet("psb_payp")); } catch (e) {}
+  if (!pp || pp.seen || Date.now() - pp.t > 600000) return;
+  pp.seen = true; lsSet("psb_payp", JSON.stringify(pp)); whenUnlocked(utrModal);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && window._ml) setTimeout(checkPending, 600); });
+function utrModal() {
+  let pp = null; try { pp = JSON.parse(lsGet("psb_payp")); } catch (e) {}
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "भुगतान की जानकारी" }));
+  gm.classList.remove("hide");
+  if (!pp) { gc.append(mk("p", { className: "sub", textContent: "कोई भुगतान बाकी नहीं है। पहले प्लान चुनें या रिचार्ज करें।" }), closeBtn()); return; }
+  const utr = mk("input", { className: "f", placeholder: "UTR / रेफरेंस नंबर (12 अंक)", maxLength: 22 }), err = mk("p", { className: "err" });
+  const fi = mk("input", { type: "file", accept: "image/*", hidden: true }), shotL = mk("span", { style: "font-size:13px;color:var(--mute)" });
+  let shot = "";
+  fi.onchange = async () => { const f = fi.files[0]; if (!f) return; shot = await toData(await shrink(f, 900, 0.6)); shotL.textContent = " ✓ स्क्रीनशॉट जुड़ गया"; };
+  const send = mk("button", { className: "btn", textContent: "रिक्वेस्ट भेजो", onclick: async () => {
+    const u = utr.value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{8,22}$/.test(u)) return err.textContent = "सही UTR नंबर डालें।";
+    if (shot.length > 380000) return err.textContent = "स्क्रीनशॉट बड़ा है, दूसरा चुनें।";
+    send.disabled = true; err.textContent = "";
+    try {
+      await setDoc(doc(db, "payments", u), { uid: me.uid, name: meDoc.name, phone: meDoc.phone, kind: pp.kind, planId: pp.planId || "", planName: pp.planName || "", days: pp.days || 0, amount: pp.amount, utr: u, ...(shot ? { shot } : {}), status: "pending", at: serverTimestamp() });
+      lsSet("psb_payp", ""); gm.classList.add("hide"); alert("रिक्वेस्ट एडमिन को भेज दी गई। मंज़ूरी के बाद अपने आप चालू हो जाएगा।");
+    } catch (e) { err.textContent = "नहीं भेज पाए। ये UTR पहले इस्तेमाल हो चुका हो सकता है। (" + (e.code || e.message) + ")"; send.disabled = false; }
+  } });
+  gc.append(mk("p", { className: "sub", textContent: (pp.planName || "रिचार्ज") + " • ₹" + pp.amount }), utr,
+    mk("label", { className: "btn ghost sm", style: "cursor:pointer;display:inline-block;margin-bottom:10px" }, "📷 स्क्रीनशॉट (वैकल्पिक)", fi), shotL, err, send,
+    mk("button", { className: "btn ghost", style: "margin-top:8px", textContent: "भुगतान रद्द करो", onclick: () => { lsSet("psb_payp", ""); gm.classList.add("hide"); } }), closeBtn());
+}
+function plusModal() {
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "⭐ PSB Plus" }));
+  const left = isPlus() ? Math.ceil((sub.until - Date.now()) / 86400000) : 0;
+  gc.append(mk("p", { className: "sub", textContent: left ? "सक्रिय: " + (sub.planName || "Plus") + " • " + left + " दिन बाकी" : "अभी कोई प्लान सक्रिय नहीं है।" }),
+    mk("p", { className: "sub", textContent: "प्लस में: ⭐ बैज, 650 KB तक डॉक्यूमेंट, 150 सेकंड तक वॉइस मैसेज।" }));
+  (cfg.plans || []).forEach(p => gc.append(mk("div", { className: "scard" }, mk("b", { textContent: p.name + " — ₹" + p.price + " / " + p.days + " दिन" }),
+    mk("p", { className: "sub", style: "margin:6px 0", textContent: p.desc || "" }),
+    mk("button", { className: "btn sm", textContent: "खरीदो", onclick: () => startPay({ kind: "plan", planId: p.id, planName: p.name, days: p.days, amount: p.price }) }))));
+  if (!(cfg.plans || []).length) gc.append(mk("p", { className: "sub", textContent: "अभी कोई प्लान उपलब्ध नहीं है।" }));
+  const mine = myPays.filter(p => p.kind === "plan").slice(0, 5);
+  if (mine.length) gc.append(mk("p", { className: "h", style: "padding:10px 0 4px", textContent: "मेरी रिक्वेस्ट" }), ...mine.map(payRow));
+  gc.append(mk("button", { className: "btn ghost", style: "margin-top:8px", textContent: "भुगतान कर चुके? UTR भरें", onclick: utrModal }), closeBtn());
+  gm.classList.remove("hide");
+}
+function bizModal() {
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "🏢 बिज़नेस अकाउंट" }),
+    mk("p", { className: "sub", textContent: "हर बिज़नेस मैसेज " + rs(cfg.perMsg) + (cfg.perMedia ? " (फोटो/वॉइस/फ़ाइल पर +" + rs(cfg.perMedia) + ")" : "") + "। बैलेंस खत्म होते ही बिज़नेस मैसेज बंद हो जाते हैं।" }));
+  if (bizDoc?.approved) {
+    const chk = mk("input", { type: "checkbox", checked: bizMode(), onchange: () => { lsSet("psb_mode", chk.checked ? "biz" : ""); refreshMe(); } });
+    gc.append(mk("div", { className: "scard" }, mk("b", { textContent: bizDoc.bizName || "मेरा बिज़नेस" }), mk("p", { style: "margin:6px 0", textContent: "बैलेंस " + rs(wallet?.balance) + " • अब तक खर्च " + rs(wallet?.spent) })),
+      mk("label", { style: "display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px" }, chk, "बिज़नेस मोड (अकाउंट स्विच): इसमें भेजा हर मैसेज पैसे काटेगा"));
+    const amt = mk("input", { className: "f", placeholder: "रिचार्ज राशि (₹)", inputMode: "numeric" });
+    gc.append(amt, mk("button", { className: "btn", style: "margin-bottom:8px", textContent: "रिचार्ज करो (UPI)", onclick: () => { const a = Math.round(+amt.value); if (!(a >= 1 && a <= 100000)) return alert("सही राशि डालें।"); startPay({ kind: "topup", planName: "रिचार्ज", amount: a }); } }),
+      mk("button", { className: "btn ghost", style: "margin-bottom:8px", textContent: "📣 ब्रॉडकास्ट भेजो", onclick: broadcastModal }));
+    gc.append(bizDoc.apiApproved ? mk("div", { className: "scard" }, mk("b", { textContent: "API Key" }), mk("p", { style: "word-break:break-all;margin:6px 0;font-size:13px", textContent: bizDoc.apiKey || "—" }),
+      mk("button", { className: "btn ghost sm", textContent: "कॉपी", onclick: () => navigator.clipboard?.writeText(bizDoc.apiKey || "") }),
+      mk("p", { className: "sub", style: "margin-top:8px", textContent: "API एंडपॉइंट अभी चालू नहीं है (सर्वर चाहिए)। बैलेंस नियम पहले से लागू हैं।" })) : mk("p", { className: "sub", textContent: "API के लिए एडमिन की मंज़ूरी ज़रूरी है।" }));
+    const mine = myPays.filter(p => p.kind === "topup").slice(0, 5);
+    if (mine.length) gc.append(mk("p", { className: "h", style: "padding:10px 0 4px", textContent: "मेरे रिचार्ज" }), ...mine.map(payRow));
+    gc.append(mk("button", { className: "btn ghost", style: "margin-top:8px", textContent: "भुगतान कर चुके? UTR भरें", onclick: utrModal }));
+  } else if (bizDoc) gc.append(mk("p", { className: "err", textContent: "आपका बिज़नेस अकाउंट बंद है। एडमिन से संपर्क करें।" }));
+  else if (bizReq?.status === "pending") gc.append(mk("p", { className: "sub", textContent: "⏳ आपकी रिक्वेस्ट एडमिन के पास जाँच में है।" }));
+  else {
+    if (bizReq?.status === "rejected") gc.append(mk("p", { className: "err", style: "white-space:pre-wrap", textContent: "❌ पिछली रिक्वेस्ट रद्द हुई।" + (bizReq.warn ? "\n⚠️ " + bizReq.warn : "") }));
+    const nm = mk("input", { className: "f", placeholder: "बिज़नेस का नाम", maxLength: 50 }), api = mk("input", { type: "checkbox" }), err = mk("p", { className: "err" });
+    gc.append(nm, mk("label", { style: "display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:14px" }, api, "मुझे API भी चाहिए"), err,
+      mk("button", { className: "btn", textContent: "रिक्वेस्ट भेजो", onclick: async () => {
+        if (nm.value.trim().length < 2) return err.textContent = "बिज़नेस का नाम लिखें।";
+        try { await setDoc(doc(db, "bizReq", me.uid), { uid: me.uid, name: meDoc.name, phone: meDoc.phone, bizName: nm.value.trim(), wantApi: api.checked, status: "pending", at: serverTimestamp() }); bizModal(); }
+        catch (e) { err.textContent = "नहीं हुआ: " + (e.code || e.message); }
+      } }));
+  }
+  gc.append(closeBtn()); gm.classList.remove("hide");
+}
+function broadcastModal() {
+  const nums = mk("textarea", { className: "f", rows: 4, placeholder: "मोबाइल नंबर (हर लाइन/कॉमा पर एक), अधिकतम 30" }), msg = mk("textarea", { className: "f", rows: 3, placeholder: "संदेश", maxLength: 1000 }), out = mk("p", { className: "sub", style: "white-space:pre-wrap" });
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "📣 ब्रॉडकास्ट" }), mk("p", { className: "sub", textContent: "सिर्फ़ उन्हीं तक पहुँचेगा जो PSB Chat पर हैं। बिज़नेस मोड चालू होना चाहिए। हर संदेश के पैसे कटेंगे।" }), nums, msg, out);
+  const go = mk("button", { className: "btn", textContent: "भेजो", onclick: async () => {
+    if (!bizMode()) return alert("पहले बिज़नेस मोड चालू करें।");
+    const text = msg.value.trim(), list = [...new Set(nums.value.split(/[\s,;]+/).map(norm).filter(n => n.length === 10))].slice(0, 30);
+    if (!text || !list.length) return alert("नंबर और संदेश दोनों डालें।");
+    if ((wallet?.balance || 0) < costOf({ text }) * list.length) return alert("बैलेंस कम है। कम से कम " + rs(costOf({ text }) * list.length) + " चाहिए।");
+    go.disabled = true; let ok = 0, miss = 0, fail = 0;
+    for (const n of list) {
+      try {
+        const u = await findUser(n); if (!u || u.uid === me.uid) { miss++; continue; }
+        const a = [me.uid, u.uid].sort(), id = a.join("_");
+        await setDoc(doc(db, "chats", id), { members: a, info: { [me.uid]: { name: meDoc.name, phone: meDoc.phone }, [u.uid]: { name: u.name, phone: u.phone } }, lastMessage: text.slice(0, 80), lastFrom: me.uid, lastName: meDoc.name, lastAt: serverTimestamp(), unread: { [u.uid]: increment(1) } }, { merge: true });
+        await postMsg(id, { from: me.uid, name: meDoc.name, text, createdAt: serverTimestamp() }); ok++;
+      } catch (e) { fail++; }
+      out.textContent = "भेजे: " + ok + " • ऐप पर नहीं: " + miss + " • फेल: " + fail;
+    }
+    go.disabled = false;
+  } });
+  gc.append(go, closeBtn()); gm.classList.remove("hide");
+}
+
+// ================= v3: पोल, पिन, स्टार, मेरे नोट्स, चैनल, Push =================
+const VAPID_KEY = "", PUSH_URL = ""; // Push सेटअप के बाद भरें (नीचे बताए गए चरण)
+let starSet = new Set(), stars = [], follows = [];
+function listenExtra() {
+  if (window._le) return; window._le = 1;
+  onSnapshot(collection(db, "users", me.uid, "stars"), x => { stars = x.docs.map(d => ({ id: d.id, ...d.data() })); starSet = new Set(stars.map(v => v.id)); lastSig = ""; if (peer) renderMsgs(); }, () => {});
+  onSnapshot(collection(db, "users", me.uid, "follows"), x => { follows = x.docs.map(d => ({ id: d.id, ...d.data() })); renderList(); }, () => {});
+}
+// ---- पोल ----
+function pollView(d, m) {
+  const votes = m.votes || {}, vals = Object.values(votes), total = vals.length, mine = votes[me.uid];
+  const box = mk("div", { className: "poll" }, mk("b", { textContent: "📊 " + m.poll.q }));
+  m.poll.opts.forEach((o, i) => {
+    const n = vals.filter(v => v === i).length, pc = total ? Math.round(n * 100 / total) : 0;
+    box.append(mk("button", { className: "pop" + (mine === i ? " on" : ""), style: "--p:" + pc + "%", textContent: (mine === i ? "✓ " : "") + o + " — " + n + " (" + pc + "%)", onclick: async () => {
+      if (!d.ref) return;
+      try { await updateDoc(d.ref, { ["votes." + me.uid]: i }); } catch (e) { alert("वोट नहीं गया: " + (e.code || e.message)); }
+    } }));
+  });
+  box.append(mk("small", { textContent: total + " वोट" }));
+  return box;
+}
+$("pollBtn").onclick = () => {
+  gc.innerHTML = "";
+  const q = mk("input", { className: "f", placeholder: "सवाल", maxLength: 200 }), err = mk("p", { className: "err" });
+  const opts = [0, 1, 2, 3].map(i => mk("input", { className: "f", placeholder: "विकल्प " + (i + 1), maxLength: 80 }));
+  gc.append(mk("h1", { textContent: "📊 पोल बनाओ" }), q, ...opts, err, mk("button", { className: "btn", textContent: "भेजो", onclick: () => {
+    const o = opts.map(x => x.value.trim()).filter(Boolean);
+    if (!q.value.trim() || o.length < 2) return err.textContent = "सवाल और कम से कम 2 विकल्प लिखें।";
+    gm.classList.add("hide"); sendMsg(null, { poll: { q: q.value.trim(), opts: o } });
+  } }), closeBtn());
+  gm.classList.remove("hide");
+};
+// ---- पिन ----
+function showPin() {
+  const bar = $("pinbar"), c = peer && !peer.bot && !peer.channel ? chats.find(x => x.id === openId) : null;
+  if (!c?.pinned) return bar.classList.add("hide");
+  $("pintxt").textContent = "📌 " + c.pinned.text; bar.classList.remove("hide");
+  $("pinx").classList.toggle("hide", !!c.group && !(c.admins || []).includes(me.uid));
+}
+$("pintxt").onclick = () => { const id = chats.find(x => x.id === openId)?.pinned?.id, el = id && $("msgs").querySelector('[data-id="' + id + '"]'); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); };
+$("pinx").onclick = e => { e.stopPropagation(); updateDoc(doc(db, "chats", openId), { pinned: deleteField() }).catch(er => alert("नहीं हुआ: " + (er.code || er.message))); };
+// ---- स्टार ----
+async function toggleStar(d, m) {
+  const k = openId + "_" + d.id, ref = doc(db, "users", me.uid, "stars", k);
+  try { starSet.has(k) ? await deleteDoc(ref) : await setDoc(ref, { chat: openId, chatName: peer.name, msg: d.id, text: previewOf(m), at: serverTimestamp() }); } catch (e) { alert("नहीं हुआ: " + (e.code || e.message)); }
+}
+$("starBtn").onclick = () => {
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "⭐ स्टार किए संदेश" }));
+  [...stars].sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)).forEach(x => gc.append(mk("div", { className: "scard" },
+    mk("b", { textContent: x.chatName || "" }), mk("small", { style: "color:var(--mute);margin-left:8px", textContent: fmt(x.at) }), mk("p", { style: "margin:6px 0", textContent: x.text || "" }),
+    mk("button", { className: "btn ghost sm", textContent: "हटाओ", onclick: () => { deleteDoc(doc(db, "users", me.uid, "stars", x.id)).catch(() => {}); setTimeout(() => $("starBtn").click(), 300); } }))));
+  if (!stars.length) gc.append(mk("p", { className: "sub", textContent: "अभी कोई स्टार संदेश नहीं।" }));
+  gc.append(closeBtn()); gm.classList.remove("hide");
+};
+// ---- चैनल ----
+async function follow(c) { await setDoc(doc(db, "users", me.uid, "follows", c.id), { name: c.name }); await setDoc(doc(db, "channels", c.id, "followers", me.uid), { at: serverTimestamp() }); }
+async function unfollow(c) { await deleteDoc(doc(db, "users", me.uid, "follows", c.id)); await deleteDoc(doc(db, "channels", c.id, "followers", me.uid)); }
+$("chBtn").onclick = () => {
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "📢 चैनल" }));
+  const q = mk("input", { className: "f", placeholder: "चैनल का नाम खोजो" }), res = mk("div");
+  const draw = async () => {
+    res.innerHTML = ""; const t = q.value.trim().toLowerCase();
+    try {
+      const qs = t ? query(collection(db, "channels"), where("nameLower", ">=", t), where("nameLower", "<=", t + "\uf8ff"), limit(15)) : query(collection(db, "channels"), limit(15));
+      (await getDocs(qs)).docs.forEach(d => {
+        const c = { id: d.id, ...d.data() }, f = follows.some(x => x.id === c.id);
+        res.append(mk("div", { className: "scard" }, mk("b", { textContent: "📢 " + c.name }), mk("p", { className: "sub", style: "margin:4px 0 8px", textContent: c.desc || "" }),
+          mk("button", { className: "btn sm", textContent: "खोलो", onclick: () => { gm.classList.add("hide"); openChannel(c); } }),
+          mk("button", { className: "btn ghost sm", style: "margin-left:8px", textContent: f ? "अनफॉलो" : "फॉलो", onclick: async () => { try { f ? await unfollow(c) : await follow(c); setTimeout(draw, 350); } catch (e) { alert("नहीं हुआ: " + (e.code || e.message)); } } })));
+      });
+      if (!res.children.length) res.append(mk("p", { className: "sub", textContent: "कोई चैनल नहीं मिला।" }));
+    } catch (e) { res.textContent = "खोज नहीं हुई: " + (e.code || e.message); }
+  };
+  q.oninput = draw;
+  const nm = mk("input", { className: "f", placeholder: "नए चैनल का नाम", maxLength: 40 }), ds = mk("input", { className: "f", placeholder: "छोटा विवरण", maxLength: 120 });
+  gc.append(q, res, mk("p", { className: "h", style: "padding:14px 0 6px", textContent: "नया चैनल बनाओ" }), nm, ds, mk("button", { className: "btn", textContent: "चैनल बनाओ", onclick: async () => {
+    const name = nm.value.trim(); if (name.length < 2) return alert("चैनल का नाम लिखें।");
+    try {
+      const ref = doc(collection(db, "channels"));
+      await setDoc(ref, { name, nameLower: name.toLowerCase(), desc: ds.value.trim(), owner: me.uid, ownerName: meDoc.name, admins: [me.uid], at: serverTimestamp() });
+      const c = { id: ref.id, name, admins: [me.uid] }; await follow(c); gm.classList.add("hide"); openChannel(c);
+    } catch (e) { alert("नहीं बना: " + (e.code || e.message)); }
+  } }), closeBtn());
+  gm.classList.remove("hide"); draw();
+};
+async function openChannel(c) {
+  try { const x = await getDoc(doc(db, "channels", c.id)); if (x.exists()) c = { id: c.id, ...x.data() }; } catch (e) {}
+  unsubMsgs && unsubMsgs(); unsubPeer && unsubPeer(); unsubMsgs = unsubPeer = null;
+  const adm = (c.admins || []).includes(me.uid);
+  peer = { uid: "c_" + c.id, name: "📢 " + c.name, channel: true, id: c.id, desc: c.desc || "", adm }; openId = "c_" + c.id;
+  $("noChat").classList.add("hide"); $("chat").classList.remove("hide"); $("app").classList.add("open");
+  $("peerName").textContent = peer.name; $("peerPhone").textContent = adm ? "आप एडमिन हैं • पोस्ट कर सकते हैं" : "सिर्फ़ चैनल एडमिन पोस्ट करते हैं"; setAv($("peerAv"), "📢");
+  msgDocs = []; lastSig = ""; searchQ = ""; $("sbar").classList.add("hide"); $("msgs").innerHTML = ""; setReply(null); setBlk();
+  $("mInput").disabled = !adm; $("mInput").placeholder = adm ? "चैनल में पोस्ट लिखो" : "सिर्फ़ एडमिन पोस्ट कर सकते हैं";
+  unsubMsgs = onSnapshot(query(collection(db, "channels", c.id, "posts"), orderBy("at", "asc"), limit(60)), s => {
+    msgDocs = s.docs.map(d => ({ id: d.id, ref: d.ref, metadata: d.metadata, data: () => { const x = d.data(); return { ...x, from: x.by, name: x.byName, createdAt: x.at }; } }));
+    renderMsgs();
+  }, () => {});
+  renderList();
+}
+async function channelSend(img, ex, text) {
+  if (!peer.adm) return alert("सिर्फ़ चैनल एडमिन पोस्ट कर सकते हैं।");
+  if (sr) sr.abort();
+  if (!img && !ex) $("mInput").value = "";
+  try {
+    await addDoc(collection(db, "channels", peer.id, "posts"), { by: me.uid, byName: meDoc.name, text, ...(img ? { img } : {}), ...(ex || {}), at: serverTimestamp() });
+    pushNotify(openId, { text: text || "नई पोस्ट", img, ...(ex || {}) });
+  } catch (e) { alert("पोस्ट नहीं गई: " + (e.code || e.message)); if (!img && !ex) $("mInput").value = text; }
+}
+function chInfo() {
+  gc.innerHTML = ""; const f = follows.some(x => x.id === peer.id);
+  gc.append(mk("h1", { textContent: peer.name }), mk("p", { className: "sub", textContent: peer.desc || "" }),
+    mk("button", { className: "btn" + (f ? " ghost" : ""), textContent: f ? "अनफॉलो करो" : "फॉलो करो", onclick: async () => {
+      try { const c = { id: peer.id, name: peer.name.replace("📢 ", "") }; f ? await unfollow(c) : await follow(c); gm.classList.add("hide"); } catch (e) { alert("नहीं हुआ: " + (e.code || e.message)); }
+    } }), closeBtn());
+  gm.classList.remove("hide");
+}
+// ---- Push सूचना (ऐप बंद होने पर भी) ----
+async function regPush() {
+  const { getMessaging, getToken } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js");
+  const reg = await navigator.serviceWorker.ready;
+  const token = await getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+  if (token) await setDoc(doc(db, "tokens", me.uid), { list: arrayUnion(token), at: serverTimestamp() }, { merge: true });
+}
+async function enablePush() {
+  if (!VAPID_KEY || !PUSH_URL) return alert("सूचनाओं का सर्वर अभी जुड़ा नहीं है। index.html के ऊपर VAPID_KEY और PUSH_URL भरनी होंगी (सेटअप के चरण मैंने बताए हैं)।");
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) return alert("इस ब्राउज़र में सूचना सपोर्ट नहीं है। iPhone पर पहले ऐप को Home Screen पर जोड़ें।");
+  try {
+    if ((await Notification.requestPermission()) !== "granted") return alert("सूचना की अनुमति नहीं मिली।");
+    await regPush(); alert("सूचनाएं चालू हो गईं।");
+  } catch (e) { alert("चालू नहीं हुआ: " + (e.message || e.code)); }
+}
+function pushAuto() { if (VAPID_KEY && PUSH_URL && "Notification" in window && Notification.permission === "granted") regPush().catch(() => {}); }
+async function pushNotify(chatId, data) {
+  if (!PUSH_URL) return;
+  try {
+    const t = await auth.currentUser.getIdToken(), isCh = chatId.startsWith("c_");
+    const body = data.audio ? "🎙 Voice message" : data.img ? "📷 Photo" : data.doc ? "📄 Document" : data.poll ? "📊 " + data.poll.q : data.loc ? "📍 Location" : (data.text || "").slice(0, 80);
+    fetch(PUSH_URL, { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ chat: chatId, title: isCh && peer?.name ? peer.name : meDoc.name, body, ch: isCh ? chatId.slice(2) : "" }) }).catch(() => {});
+  } catch (e) {}
+}
+async function postMsg(chatId, data) { const r = await postMsgRaw(chatId, data); pushNotify(chatId, data); return r; }
+
+// ================= v4: साफ़ ढाँचा, स्टेटस टैब, तेज़ चैट, रिमाइंडर =================
+let navTab = "chats", listFilter = "", showArch = false, prefs = {};
+try { prefs = JSON.parse(localStorage.getItem("psb_prefs")) || {}; } catch (e) {}
+const savePrefs = () => { try { localStorage.setItem("psb_prefs", JSON.stringify(prefs)); } catch (e) {} };
+const liveChats = new Map();
+function watchChat(id) {
+  if (liveChats.has(id)) { const v = liveChats.get(id); liveChats.delete(id); liveChats.set(id, v); return v; }
+  const e = { docs: [], unsub: null };
+  e.unsub = onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("createdAt", "asc"), limit(40)), snap => {
+    e.docs = snap.docs;
+    if (id !== openId) return;
+    msgDocs = e.docs;
+    msgDocs.forEach(d => { const x = d.data(); if (x.from === me.uid && x.expAt?.toMillis?.() < Date.now()) deleteDoc(d.ref).catch(() => {}); });
+    renderMsgs();
+    const l = msgDocs[msgDocs.length - 1];
+    if (l && l.data().from !== me.uid) markRead();
+  }, () => {});
+  liveChats.set(id, e);
+  while (liveChats.size > 8) { const k = liveChats.keys().next().value; if (k === openId) { const v = liveChats.get(k); liveChats.delete(k); liveChats.set(k, v); continue; } liveChats.get(k).unsub(); liveChats.delete(k); }
+  return e;
+}
+function chatView() {
+  const f = listFilter;
+  return chats.filter(c => !!prefs[c.id]?.arch === showArch).filter(c => {
+    if (!f) return true;
+    const pid = c.group ? null : c.members.find(x => x !== me.uid), nm = (c.group ? c.name : c.info?.[pid]?.name) || "";
+    return nm.toLowerCase().includes(f) || (c.lastMessage || "").toLowerCase().includes(f);
+  }).sort((a, b) => (prefs[b.id]?.pin ? 1 : 0) - (prefs[a.id]?.pin ? 1 : 0));
+}
+function archRow() {
+  const n = chats.filter(c => prefs[c.id]?.arch).length;
+  if (!showArch && !n) return;
+  $("list").append(mk("button", { className: "row", onclick: () => { showArch = !showArch; renderList(); } }, mk("div", { className: "t" }, mk("b", { textContent: showArch ? "← वापस चैट में" : "🗄 आर्काइव (" + n + ")" }))));
+}
+function chatMenu(id, name) {
+  const p = prefs[id] || {}; gc.innerHTML = ""; gc.append(mk("h1", { textContent: name }));
+  const b = (t, k) => mk("button", { className: "btn ghost", style: "margin-bottom:8px;text-align:left", textContent: t, onclick: () => {
+    prefs[id] = { ...p, [k]: !p[k] }; if (!prefs[id].pin && !prefs[id].mute && !prefs[id].arch) delete prefs[id];
+    savePrefs(); gm.classList.add("hide"); renderList();
+  } });
+  gc.append(b(p.pin ? "📌 पिन हटाओ" : "📌 ऊपर पिन करो", "pin"), b(p.mute ? "🔔 म्यूट हटाओ" : "🔕 म्यूट करो (इस फोन पर सूचना नहीं)", "mute"), b(p.arch ? "📤 आर्काइव से निकालो" : "🗄 आर्काइव करो", "arch"), closeBtn());
+  gm.classList.remove("hide");
+}
+$("sInput").addEventListener("input", () => {
+  const v = $("sInput").value.trim(), txt = v && /[^\d\s+\-]/.test(v);
+  listFilter = txt ? v.toLowerCase() : "";
+  if (txt || !v) { results = null; renderList(); }
+});
+async function showDp(u) {
+  const url = dpCache[u.uid] || await loadDp(u.uid);
+  if (!url) return alert(u.name + " की DP नहीं है, या उन्होंने छुपाई है।");
+  $("lbImg").src = url; $("lb").classList.remove("hide");
+}
+$("peerAv").style.cursor = "pointer";
+$("peerAv").onclick = () => { if (peer && !peer.group && !peer.bot && !peer.channel && !peer.notes) showDp(peer); };
+const nameOf = u => chats.find(c => !c.group && c.members.includes(u))?.info?.[u]?.name || "User";
+
+// ---- नीचे का नेविगेशन ----
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
+  if (b.dataset.n === "set") return $("setBtn").click();
+  navTab = b.dataset.n; showArch = false;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelector(".search").classList.toggle("hide", navTab !== "chats");
+  renderList();
+  if (navTab === "status") loadStatuses().then(() => renderList());
+});
+const newGroupFn = $("gNew").onclick;
+$("gNew").onclick = () => {
+  gc.innerHTML = ""; gc.append(mk("h1", { textContent: "नया" }),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px;text-align:left", textContent: "👥 नया ग्रुप", onclick: () => newGroupFn() }),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px;text-align:left", textContent: "📇 फोन के कॉन्टैक्ट्स से जोड़ो", onclick: () => { gm.classList.add("hide"); $("ctBtn").click(); } }),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px;text-align:left", textContent: "📢 चैनल खोजो / बनाओ", onclick: () => { gm.classList.add("hide"); $("chBtn").click(); } }),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px;text-align:left", textContent: "✏️ मेरी प्रोफ़ाइल / DP", onclick: () => { gm.classList.add("hide"); openProfile(true); } }),
+    mk("button", { className: "btn ghost", style: "margin-bottom:8px;text-align:left", textContent: "🔒 ऐप अभी लॉक करो", onclick: () => { gm.classList.add("hide"); $("lockBtn").click(); } }), closeBtn());
+  gm.classList.remove("hide");
+};
+
+// ---- स्टेटस टैब + स्टोरी व्यूअर ----
+const statusCache = {}, BG = ["linear-gradient(135deg,#1558b8,#2f8cff)", "linear-gradient(135deg,#0a5c4b,#2bb394)", "linear-gradient(135deg,#5028a8,#9b6bff)", "linear-gradient(135deg,#b3430a,#ff8a3d)", "linear-gradient(135deg,#9c1049,#ff5c9a)", "linear-gradient(135deg,#222,#555)"];
+let seenSt = {}; try { seenSt = JSON.parse(localStorage.getItem("psb_seen")) || {}; } catch (e) {}
+async function loadStatuses() {
+  const pids = [...new Set(chats.filter(c => !c.group && c.members[0] !== c.members[1]).map(c => c.members.find(x => x !== me.uid)))].filter(p => p && !(meDoc.blocked || []).includes(p));
+  await Promise.all([me.uid, ...pids].map(async p => {
+    try {
+      const q = await getDocs(query(collection(db, "statuses"), where("uid", "==", p)));
+      statusCache[p] = q.docs.filter(d => (d.data().exp?.toMillis?.() || 0) > Date.now()).map(d => ({ id: d.id, ref: d.ref, ...d.data() })).sort((a, b) => (a.at?.toMillis?.() || 0) - (b.at?.toMillis?.() || 0));
+    } catch (e) { statusCache[p] = statusCache[p] || []; }
+  }));
+}
+function drawStatusTab() {
+  const l = $("list"); l.innerHTML = "";
+  const row = (uid, name, items, own) => {
+    const unseen = items.some(x => !seenSt[x.id]), last = items[items.length - 1];
+    const av = mk("div", { className: "av stav" + (unseen || (own && !items.length) ? " new" : "") }); setAv(av, name, dpCache[uid]); loadDp(uid).then(x => x && setAv(av, name, x));
+    const el = mk("div", { className: "row", onclick: () => items.length ? openStory(uid) : $("stMine").click() }, av,
+      mk("div", { className: "t" }, mk("b", { textContent: own ? "मेरा स्टेटस" : name }), mk("span", { textContent: items.length ? items.length + " अपडेट • " + fmt(last.at) : (own ? "स्टेटस लगाने के लिए ＋ दबाएं" : "") })));
+    if (own) el.append(mk("button", { textContent: "＋", style: "border:1px solid var(--line);background:none;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer;color:var(--ink)", onclick: e => { e.stopPropagation(); $("stMine").click(); } }));
+    l.append(el);
+  };
+  row(me.uid, meDoc.name, statusCache[me.uid] || [], true);
+  l.append(mk("div", { className: "h", textContent: "ताज़ा अपडेट" }));
+  const others = Object.keys(statusCache).filter(u => u !== me.uid && statusCache[u].length).sort((a, b) => (statusCache[b].some(x => !seenSt[x.id]) ? 1 : 0) - (statusCache[a].some(x => !seenSt[x.id]) ? 1 : 0));
+  others.forEach(u => row(u, nameOf(u), statusCache[u], false));
+  if (!others.length) l.append(mk("div", { className: "empty", textContent: "अभी किसी का स्टेटस नहीं है। जिनसे आपकी चैट है, उनके स्टेटस यहाँ दिखेंगे।" }));
+  l.append(mk("button", { className: "btn ghost sm", style: "margin:14px auto;display:block", textContent: "🔄 रिफ्रेश", onclick: async () => { await loadStatuses(); drawStatusTab(); } }));
+}
+function drawChanTab() {
+  const l = $("list"); l.innerHTML = "";
+  l.append(mk("div", { className: "h", textContent: "मेरे फॉलो किए चैनल" }));
+  follows.forEach(f => addRow({ name: "📢 " + f.name, uid: "c_" + f.id }, "चैनल", "", peer?.uid === "c_" + f.id, () => openChannel(f), 0));
+  if (!follows.length) l.append(mk("div", { className: "empty", textContent: "आप अभी किसी चैनल को फॉलो नहीं करते।" }));
+  l.append(mk("button", { className: "btn", style: "margin:14px;width:calc(100% - 28px)", textContent: "🔍 चैनल खोजो / नया बनाओ", onclick: () => $("chBtn").click() }));
+}
+let stUid = null, stIdx = 0, stT = null;
+function openStory(uid) {
+  const items = statusCache[uid] || []; if (!items.length) return;
+  stUid = uid; stIdx = Math.max(0, items.findIndex(x => !seenSt[x.id]));
+  $("story").classList.remove("hide"); showStory();
+}
+function showStory() {
+  const items = statusCache[stUid], x = items[stIdx]; clearTimeout(stT);
+  seenSt[x.id] = 1; try { localStorage.setItem("psb_seen", JSON.stringify(seenSt)); } catch (e) {}
+  $("sbars").innerHTML = ""; items.forEach((_, i) => $("sbars").append(mk("i", { className: i < stIdx ? "d" : i === stIdx ? "c" : "" })));
+  const own = stUid === me.uid, nm = own ? "मेरा स्टेटस" : nameOf(stUid);
+  $("sName").textContent = nm; $("sTime").textContent = fmt(x.at); setAv($("sAv"), nm, dpCache[stUid]); $("sDel").classList.toggle("hide", !own);
+  const body = $("sBody"); body.innerHTML = "";
+  if (x.img) { body.style.background = "#000"; body.append(mk("img", { src: x.img, alt: "" })); if (x.text) body.append(mk("p", { className: "cap", textContent: x.text })); }
+  else { body.style.background = BG[(x.bg || 0) % BG.length]; body.append(mk("p", { className: "stxt", textContent: x.text || "" })); }
+  stT = setTimeout(nextStory, 5000);
+}
+function nextStory() { if (stIdx + 1 < statusCache[stUid].length) { stIdx++; showStory(); } else closeStory(); }
+function closeStory() { clearTimeout(stT); $("story").classList.add("hide"); renderList(); }
+$("sNext").onclick = nextStory;
+$("sPrev").onclick = () => { if (stIdx > 0) stIdx--; showStory(); };
+$("sX").onclick = closeStory;
+$("sDel").onclick = async () => {
+  const x = statusCache[stUid][stIdx]; if (!confirm("ये स्टेटस हटाएं?")) return;
+  try { await deleteDoc(x.ref); statusCache[stUid].splice(stIdx, 1); if (!statusCache[stUid].length) closeStory(); else { stIdx = Math.min(stIdx, statusCache[stUid].length - 1); showStory(); } } catch (e) { alert("नहीं हुआ: " + (e.code || e.message)); }
+};
+
+// ---- अपग्रेड रिमाइंडर और नया-वर्शन सूचना ----
+const UPK = "psb_upr", UPT = "psb_upt";
+function upgradeReminder() {
+  if (!window._ml || isPlus() || !(cfg.plans || []).length || $("upb")) return;
+  const mode = lsGet(UPK) || "3"; if (mode === "off") return;
+  if (Date.now() - +(lsGet(UPT) || 0) < +mode * 86400000) return;
+  lsSet(UPT, String(Date.now()));
+  const bar = mk("div", { className: "upb", id: "upb" }, mk("b", { style: "flex:1;min-width:160px", textContent: "⭐ PSB Plus अपग्रेड करें: बड़ी फ़ाइलें, लंबा वॉइस, ⭐ बैज" }),
+    mk("button", { className: "btn sm", textContent: "देखें", onclick: () => { bar.remove(); plusModal(); } }),
+    mk("button", { className: "btn ghost sm", textContent: "बाद में", onclick: () => bar.remove() }),
+    mk("button", { className: "btn ghost sm", textContent: "रिमाइंडर बंद", onclick: () => { lsSet(UPK, "off"); bar.remove(); } }));
+  document.body.append(bar);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(upgradeReminder, 3000); });
+function showUpd() {
+  if ($("updb")) return;
+  const bar = mk("div", { className: "upb", id: "updb" }, mk("b", { style: "flex:1", textContent: "🆕 ऐप का नया वर्शन आ गया है।" }),
+    mk("button", { className: "btn sm", textContent: "अभी अपडेट", onclick: () => location.reload() }), mk("button", { className: "btn ghost sm", textContent: "बाद में", onclick: () => bar.remove() }));
+  document.body.append(bar);
+}
+let dip = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); dip = e; document.querySelectorAll(".inst").forEach(b => b.classList.remove("hide")); });
+document.querySelectorAll(".inst").forEach(b => b.onclick = () => { if (dip) { dip.prompt(); dip = null; document.querySelectorAll(".inst").forEach(x => x.classList.add("hide")); } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(reg => {
+  reg.addEventListener("updatefound", () => { const nw = reg.installing; nw && nw.addEventListener("statechange", () => { if (nw.state === "installed" && navigator.serviceWorker.controller) showUpd(); }); });
+}).catch(() => {});
+</script>
+</body>
+</html>
